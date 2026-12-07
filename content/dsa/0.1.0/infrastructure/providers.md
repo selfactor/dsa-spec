@@ -3,13 +3,13 @@
 Providers are the bridge between Domain Specific Agents and LLM APIs. They translate Domain Specific Agents requests into provider-native calls and return responses in the standard format.
 
 Decision providers implement the
-[Decision Provider Interface](/0.1.0/specification/threads/decisions#5-provider-interface).
+[Decision Provider Interface](/dsa/0.1.0/specification/threads/decisions#5-provider-interface).
 Their factories receive standard provider connection configuration.
 Conversational generation methods are not required by that interface.
 
 ## Provider Packages
 
-The specification does not require a fixed provider list. Implementations MAY ship any provider package that satisfies the [Provider specification](/0.1.0/specification/providers). Examples include:
+The specification does not require a fixed provider list. Implementations MAY ship any provider package that satisfies the [Provider specification](/dsa/0.1.0/specification/providers). Examples include:
 
 - OpenAI
 - Anthropic

@@ -19,10 +19,10 @@ The runtime MUST consult the installer-owned policy before invoking any non-read
 
 Behavior entrypoints MUST use runtime-mediated operations when crossing the outbound boundary. The host MUST prevent a package from evading an approval through an equivalent direct call. A hook that needs an outbound operation MUST invoke a declared callable through the same gate.
 
-An `allow` decision permits the invocation. An `ask` decision MUST suspend the invocation through [Decisions](/0.1.0/specification/threads/decisions) until the installer or their delegate approves or denies that invocation. An approval MUST bind the invocation identity and inputs. Replayed or changed invocations need their own authorization. A `deny` decision MUST return a tool error visible to the model when model-invoked, or the equivalent failure to the calling handler or effect. The callable MUST NOT run on denial.
+An `allow` decision permits the invocation. An `ask` decision MUST suspend the invocation through [Decisions](/dsa/0.1.0/specification/threads/decisions) until the installer or their delegate approves or denies that invocation. An approval MUST bind the invocation identity and inputs. Replayed or changed invocations need their own authorization. A `deny` decision MUST return a tool error visible to the model when model-invoked, or the equivalent failure to the calling handler or effect. The callable MUST NOT run on denial.
 
 A runtime MUST provide dry-run mode. A non-read invocation in dry-run mode MUST return `would` without executing its body, performing an external operation, or requesting approval.
 
 The runtime MUST record each gate outcome with the actor, agent, package identity and version, callable, effect class, and decision. The audit record MUST identify a suspended invocation and its later resolution. Dry-run decisions MUST also be recorded.
 
-[Human-in-the-loop composition](/0.1.0/specification/agents#7-human-in-the-loop-composition) remains an authoring pattern. The installer’s policy controls approval independently of the package’s thread and agents.
+[Human-in-the-loop composition](/dsa/0.1.0/specification/agents#7-human-in-the-loop-composition) remains an authoring pattern. The installer’s policy controls approval independently of the package’s thread and agents.

@@ -4,7 +4,7 @@
 
 ## Canonical declaration
 
-The [tool schema](/0.1.0/schema/tool.schema.json) defines the JSON form. The [declaration rules](/0.1.0/specification/declarations) apply before execution.
+The [tool schema](/dsa/0.1.0/schema/tool.schema.json) defines the JSON form. The [declaration rules](/dsa/0.1.0/specification/declarations) apply before execution.
 
 ```typescript
 const declaration = defineTool({
@@ -132,7 +132,7 @@ Tools are callable capabilities exposed to models during execution.
 | Prompt tool | Nested prompt invocation | `definePrompt()`, named in another prompt's `tools` |
 | Agent tool | Agent handoff callable | `defineAgent({ exposeAsTool: true })` |
 
-Function tools that evaluate model- or user-authored JavaScript or TypeScript **SHOULD** do so through [`state.runCode`](/0.1.0/specification/threads/code-execution) rather than `eval` or `new Function`. The sandbox enforces isolation, memory caps, and caller-initiated termination.
+Function tools that evaluate model- or user-authored JavaScript or TypeScript **SHOULD** do so through [`state.runCode`](/dsa/0.1.0/specification/threads/code-execution) rather than `eval` or `new Function`. The sandbox enforces isolation, memory caps, and caller-initiated termination.
 
 ## 2. Function Tool Definition
 
@@ -160,7 +160,7 @@ func CountItems(items []string) int {
 
 ### 2.1 Tool Dependencies
 
-A function tool **MAY** declare `uses` as an array of names of tools, prompts, or agents it may invoke by name through `state.invokeTool()` or `state.queueTool()`. Names may be local or [qualified](/0.1.0/distribution/packaging#qualified-names).
+A function tool **MAY** declare `uses` as an array of names of tools, prompts, or agents it may invoke by name through `state.invokeTool()` or `state.queueTool()`. Names may be local or [qualified](/dsa/0.1.0/distribution/packaging#qualified-names).
 
 ```typescript
 uses: ['validate_input', 'format_output'] as const
@@ -209,7 +209,7 @@ Subagent relationships are **not tool configuration**; a prompt `tools` entry at
 
 Relationships are declared on the owning agent *side* (`SideConfig.subagents`), and the lifecycle tools (`subagents`, `subagent_create`, `subagent_message`) are runtime-injected for a prompt-backed side's non-hidden relationships. The relationship names `subagents`, `subagent_create`, and `subagent_message` are reserved in the tool namespace.
 
-See [Subagents](/0.1.0/specification/subagents) for the `SubagentRelationship` type, ownership rules, lifecycle tool contracts, and cross-thread semantics.
+See [Subagents](/dsa/0.1.0/specification/subagents) for the `SubagentRelationship` type, ownership rules, lifecycle tool contracts, and cross-thread semantics.
 
 ## 6. Attachment Semantics Across Threads
 
@@ -239,7 +239,7 @@ defineTool({
 ```
 
 Semantics:
-- `progressArgument` controls when the [`tool_call_started`](/0.1.0/specification/hooks#51-tool_call_started) hook and the matching `tool_call_started` thread event fire.
+- `progressArgument` controls when the [`tool_call_started`](/dsa/0.1.0/specification/hooks#51-tool_call_started) hook and the matching `tool_call_started` thread event fire.
 - When set, the runtime **SHOULD** wait until *just this argument* has finished streaming from the model — not the whole tool call — and surface its value as `progress`. This lets a UI show what a tool is about to do before a large argument (such as a file's `content`) finishes generating.
 - When unset, `tool_call_started` fires as soon as the tool call appears in the model stream: its name is known, but its arguments **MAY** still be incomplete and `progress` is `undefined`.
 - The named argument **SHOULD** be declared early in the `args` schema and kept short so it completes quickly.
@@ -247,7 +247,7 @@ Semantics:
 
 ## 8. Annotations
 
-A function tool MAY use `annotations` as a deprecated alias for [extensions](/0.1.0/specification/declarations#extensions). The definition MUST use at most one spelling. Both spellings have identical semantics.
+A function tool MAY use `annotations` as a deprecated alias for [extensions](/dsa/0.1.0/specification/declarations#extensions). The definition MUST use at most one spelling. Both spellings have identical semantics.
 
 ## 9. Conformance Notes
 
@@ -257,4 +257,4 @@ Implementations **MUST**:
 - execute local tools sequentially in the order they were returned.
 - persist tool results as messages before advancing.
 - persist tool errors as tool result messages rather than halting execution.
-- apply the [installer’s effect and approval rules](/0.1.0/specification/installer-approvals) before executing gated tools.
+- apply the [installer’s effect and approval rules](/dsa/0.1.0/specification/installer-approvals) before executing gated tools.

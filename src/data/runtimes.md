@@ -1,6 +1,6 @@
 # Runtimes
 
-A conforming runtime validates the package without executing its code and enforces the installer’s approval policy before non-read calls. See the <a href="/latest/infrastructure/runtime">runtime contract</a> for execution requirements.
+A conforming runtime validates the package without executing its code and enforces the installer’s approval policy before non-read calls. See the <a href="/dsa/latest/infrastructure/runtime">runtime contract</a> for execution requirements.
 
 ## Submit a runtime
 

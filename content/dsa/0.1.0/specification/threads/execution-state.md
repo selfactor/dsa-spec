@@ -2,7 +2,7 @@
 
 `ThreadState.execution` is present while a thread is actively running (during tool calls, hook invocations, sub-prompts) and `null` when the thread is at rest (from endpoints, external callers). Execution state carries step counts, the active dual-side, cancellation, and controls for stopping or forcing turns.
 
-For everything else about threads, see [Threads](/0.1.0/specification/threads).
+For everything else about threads, see [Threads](/dsa/0.1.0/specification/threads).
 
 ## 1. Availability
 
@@ -44,15 +44,15 @@ This allows tools and hooks to understand their execution context depth.
 
 `execution.messageHistory` **MUST** represent live chronological persisted execution history.
 
-- A successful [`injectMessage()`](/0.1.0/specification/threads/messages#3-injecting-messages) **MUST** make that record observable on `execution.messageHistory` to later tools and hooks in the same execution.
+- A successful [`injectMessage()`](/dsa/0.1.0/specification/threads/messages#3-injecting-messages) **MUST** make that record observable on `execution.messageHistory` to later tools and hooks in the same execution.
 - Silent messages **MUST** remain on `execution.messageHistory`.
 - Synthetic or transformed messages produced by `filter_messages` or `prefilter_llm_history` **MUST** remain confined to the request context. They **MUST NOT** replace `execution.messageHistory`.
 
-The provider request is assembled from a separate snapshot. See [Runtime §4](/0.1.0/infrastructure/runtime#4-context-assembly).
+The provider request is assembled from a separate snapshot. See [Runtime §4](/dsa/0.1.0/infrastructure/runtime#4-context-assembly).
 
 ### 2.3 Handler turns
 
-During a [handler](/0.1.0/specification/handlers)-backed side's turn, `execution` is present and `currentSide` reflects that side, but no LLM request/response cycles occur: `stepCount` and the per-side step counts advance only with model steps, so a handler turn contributes zero steps. When the agent sets `maxSessionTurns`, the handler turn still counts toward the session exchange cap — exchange counting is uniform across backings.
+During a [handler](/dsa/0.1.0/specification/handlers)-backed side's turn, `execution` is present and `currentSide` reflects that side, but no LLM request/response cycles occur: `stepCount` and the per-side step counts advance only with model steps, so a handler turn contributes zero steps. When the agent sets `maxSessionTurns`, the handler turn still counts toward the session exchange cap — exchange counting is uniform across backings.
 
 ## 3. Controlling Execution
 
@@ -67,7 +67,7 @@ state.execution.stop();
 fetch(url, { signal: state.execution.abortSignal });
 ```
 
-`state.execution.stop()` stops the current execution loop. It does not by itself satisfy a subagent/session terminal boundary. To terminally end the active agent session, use [`state.stopSession()`](/0.1.0/specification/threads#9-subagent-hierarchy-communication-and-termination).
+`state.execution.stop()` stops the current execution loop. It does not by itself satisfy a subagent/session terminal boundary. To terminally end the active agent session, use [`state.stopSession()`](/dsa/0.1.0/specification/threads#9-subagent-hierarchy-communication-and-termination).
 
 ## 4. Run Status
 
@@ -100,7 +100,7 @@ The run status describes **execution, not turn ownership**. A run that ends by
 handing the turn to a human-backed side settles as `idle`; its `reason` (for
 example `awaiting_human`, `stop_on_response`, or `stop_tool`) carries the
 detail. The subagent registry keeps its own `awaiting_human` status for
-children (see [Subagents](/0.1.0/specification/subagents)).
+children (see [Subagents](/dsa/0.1.0/specification/subagents)).
 
 ### 4.2 Reasons
 
@@ -124,7 +124,7 @@ as opaque.
 ### 4.4 Client delivery
 
 Run status is push-only. Runtimes that expose the
-[thread stream](/0.1.0/specification/threads/client-api#16-thread-stream)
+[thread stream](/dsa/0.1.0/specification/threads/client-api#16-thread-stream)
 **MUST** send a status frame immediately after accepting each stream
 connection (a snapshot) and again on every change:
 
@@ -133,7 +133,7 @@ connection (a snapshot) and again on every change:
 ```
 
 A reconnecting client resynchronizes from the snapshot; clients **SHOULD NOT**
-poll for run status. The [thread read route](/0.1.0/specification/threads/client-api#8-reading-a-thread)
+poll for run status. The [thread read route](/dsa/0.1.0/specification/threads/client-api#8-reading-a-thread)
 returns the same `status` object.
 
 ## 5. TypeScript Reference

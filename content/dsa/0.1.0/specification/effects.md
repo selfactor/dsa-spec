@@ -4,7 +4,7 @@
 
 ## Canonical declaration
 
-The [effect schema](/0.1.0/schema/effect.schema.json) defines the JSON form. The [declaration rules](/0.1.0/specification/declarations) apply before execution.
+The [effect schema](/dsa/0.1.0/schema/effect.schema.json) defines the JSON form. The [declaration rules](/dsa/0.1.0/specification/declarations) apply before execution.
 
 ```typescript
 const declaration = defineEffect({
@@ -126,7 +126,7 @@ await state.scheduleEffect(
 
 ### 2.1 Packed Effect Names
 
-Runtimes should support [qualified names](/0.1.0/distribution/packaging#qualified-names) for packed effects.
+Runtimes should support [qualified names](/dsa/0.1.0/distribution/packaging#qualified-names) for packed effects.
 
 Example:
 
@@ -161,6 +161,6 @@ export type EffectDefinition<State = ThreadState, Args extends ToolArgs | null =
 
 See also:
 
-- [Threads](/0.1.0/specification/threads) for the scheduling APIs on `ThreadState`
-- [Code Execution](/0.1.0/specification/threads/code-execution) for effects that evaluate JS/TS via `state.runCode`
-- [Packaging](/0.1.0/distribution/packaging) for packed effect export structure
+- [Threads](/dsa/0.1.0/specification/threads) for the scheduling APIs on `ThreadState`
+- [Code Execution](/dsa/0.1.0/specification/threads/code-execution) for effects that evaluate JS/TS via `state.runCode`
+- [Packaging](/dsa/0.1.0/distribution/packaging) for packed effect export structure

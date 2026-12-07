@@ -2,12 +2,12 @@
 
 > Changes from Standard Agent Spec 0.2.0: An installer approval may suspend an invocation through the Decisions surface.
 
-An [installer approval](/0.1.0/specification/installer-approvals) with an `ask` result MUST create a pending decision bound to the invocation. The runtime MUST maintain the pending decision across reloads and cannot execute the operation until its installer or authorized delegate resolves it. Model-generated decisions MUST NOT authorize an installer approval.
+An [installer approval](/dsa/0.1.0/specification/installer-approvals) with an `ask` result MUST create a pending decision bound to the invocation. The runtime MUST maintain the pending decision across reloads and cannot execute the operation until its installer or authorized delegate resolves it. Model-generated decisions MUST NOT authorize an installer approval.
 
 A decision evaluates named, typed questions against caller-supplied context.
 `ThreadState.decide()` returns the answers without advancing the conversation.
 
-For the rest of the `ThreadState` surface, see [Threads](/0.1.0/specification/threads).
+For the rest of the `ThreadState` surface, see [Threads](/dsa/0.1.0/specification/threads).
 
 ## 1. Thread Interface
 
@@ -25,7 +25,7 @@ interface ThreadState {
 ```
 
 The `provider` property identifies the factory used for the invocation. A
-decision does not require a conversational [model definition](/0.1.0/specification/models).
+decision does not require a conversational [model definition](/dsa/0.1.0/specification/models).
 
 `decide()` **MUST** be available both during active execution and when
 `state.execution` is `null`.
@@ -196,7 +196,7 @@ A decision provider **MUST** implement `decide()` and declare
 not required by this interface.
 
 Factories receive standard `ProviderFactoryConfig`. Transport overrides and
-credential isolation follow the [Provider specification](/0.1.0/specification/providers).
+credential isolation follow the [Provider specification](/dsa/0.1.0/specification/providers).
 The runtime resolves thread-scoped credentials and provider connection
 configuration. User- or thread-scoped destination overrides **MUST NOT**
 redirect inherited credentials.
@@ -211,4 +211,4 @@ Invoking `decide()` **MUST NOT** implicitly:
 - start a conversational turn.
 
 Adding an answer to conversation history requires a separate call to a
-[message API](/0.1.0/specification/threads/messages).
+[message API](/dsa/0.1.0/specification/threads/messages).

@@ -2,7 +2,7 @@
 
 The **thread client API** is the set of HTTP routes and the WebSocket stream through which a client lists agents, creates, reads, renames, deletes, messages, stops, and observes threads, and reads the files that messages reference. The runtime defines it. Packages do not.
 
-[Thread endpoints](/0.1.0/specification/threads/endpoints) are a separate surface: routes that a package defines beneath a thread. The in-process forms of the operations in this section are specified by [`ThreadState`](/0.1.0/specification/threads) and [`UserState`](/0.1.0/specification/users).
+[Thread endpoints](/dsa/0.1.0/specification/threads/endpoints) are a separate surface: routes that a package defines beneath a thread. The in-process forms of the operations in this section are specified by [`ThreadState`](/dsa/0.1.0/specification/threads) and [`UserState`](/dsa/0.1.0/specification/users).
 
 ## 1. Scope
 
@@ -32,7 +32,7 @@ GET    {runtime_prefix}/threads/{threadId}/stream        (WebSocket upgrade)
 ```
 
 1. The runtime chooses `{runtime_prefix}`.
-2. [Thread endpoints](/0.1.0/specification/threads/endpoints) are mounted beneath the same `{runtime_prefix}/threads/{threadId}/` prefix. The endpoint paths `messages`, `fs`, `stop`, and `stream`, and every path beneath `messages/` and `fs/`, are reserved for this API. A package **SHOULD NOT** define thread endpoints at those paths.
+2. [Thread endpoints](/dsa/0.1.0/specification/threads/endpoints) are mounted beneath the same `{runtime_prefix}/threads/{threadId}/` prefix. The endpoint paths `messages`, `fs`, `stop`, and `stream`, and every path beneath `messages/` and `fs/`, are reserved for this API. A package **SHOULD NOT** define thread endpoints at those paths.
 
 ## 3. Common Requirements
 
@@ -131,9 +131,9 @@ interface AgentListEntry {
 1. A successful request **MUST** return `200` with an `AgentList`.
 2. The runtime **MUST** accept every listed `id` as the `agent_id` of a create request (§6) from the same caller.
 3. `title` **MUST** be the agent's `title`, or its `name` when the agent defines no title.
-4. `primary` **MUST** be `false` when the [agent definition](/0.1.0/specification/agents#22-optional) sets `primary: false`, and `true` otherwise.
-5. `side_a_backing` and `side_b_backing` **MUST** report the [backing](/0.1.0/specification/agents) of each side.
-6. The caller's **creatable set** is every agent for which the caller may create a thread (§6). Of a [packed](/0.1.0/distribution/packaging) package's agents, only its entry agents are in it. A non-primary agent is in it.
+4. `primary` **MUST** be `false` when the [agent definition](/dsa/0.1.0/specification/agents#22-optional) sets `primary: false`, and `true` otherwise.
+5. `side_a_backing` and `side_b_backing` **MUST** report the [backing](/dsa/0.1.0/specification/agents) of each side.
+6. The caller's **creatable set** is every agent for which the caller may create a thread (§6). Of a [packed](/dsa/0.1.0/distribution/packaging) package's agents, only its entry agents are in it. A non-primary agent is in it.
 7. A request without `primary` **MUST** return the whole creatable set, and no other agent.
 8. A request that sets `primary=true` **MUST** return exactly the agents of the creatable set whose `primary` is `true`.
 
@@ -213,7 +213,7 @@ interface ThreadListEntry {
 6. `last_activity_at` **MUST** equal `created_at` for a thread with no later activity.
 7. `last_message_preview` is a plain-text excerpt of a recent message in the thread, or `null`. Its source message and length are runtime-defined.
 8. `agent.title` **MUST** be the agent's `name` when the agent defines no title or its definition is no longer available.
-9. `ThreadListEntry.status` is the [run state](/0.1.0/specification/threads/execution-state#4-run-status) only. It is not a `ThreadStatus` object.
+9. `ThreadListEntry.status` is the [run state](/dsa/0.1.0/specification/threads/execution-state#4-run-status) only. It is not a `ThreadStatus` object.
 
 ## 8. Reading a Thread
 
@@ -245,7 +245,7 @@ interface ThreadRead {
 ```
 
 1. A successful request **MUST** return `200` with a `ThreadRead`.
-2. `status` **MUST** equal the [`ThreadStatus`](/0.1.0/specification/threads/execution-state#4-run-status) that `state.status()` resolves for the thread.
+2. `status` **MUST** equal the [`ThreadStatus`](/dsa/0.1.0/specification/threads/execution-state#4-run-status) that `state.status()` resolves for the thread.
 3. `agent` **MUST** be `null` when the thread's agent definition is no longer available.
 
 ## 9. Updating a Thread
@@ -291,7 +291,7 @@ The **deletion set** of a request is the addressed thread and every descendant t
 
 1. Before it deletes anything, the runtime **MUST** make every thread in the deletion set unavailable to new work. From that point each such thread **MUST** reject new messages, **MUST NOT** start an execution, and **MUST NOT** create a child thread.
 2. A child thread created beneath a thread in the deletion set before requirement 1 takes effect **MUST** be part of the deletion set.
-3. The runtime **MUST** abort every execution in flight in the deletion set, and **MUST** discard every queued message and scheduled [effect](/0.1.0/specification/effects) of those threads.
+3. The runtime **MUST** abort every execution in flight in the deletion set, and **MUST** discard every queued message and scheduled [effect](/dsa/0.1.0/specification/effects) of those threads.
 4. The runtime **MUST** close every [thread stream](#16-thread-stream) connection to a thread in the deletion set with WebSocket close code `1000`.
 5. The runtime **MUST** delete the messages, files, and stored values of every thread in the deletion set.
 6. The runtime **MUST** return `200` with a `DeleteThreadResponse` only once requirements 1 to 5 hold. `deletedThreadIds` **MUST** list every thread in the deletion set, including `threadId`.
@@ -310,7 +310,7 @@ GET {runtime_prefix}/threads/{threadId}/messages
 | `limit` | `100` | Maximum number of messages returned |
 | `offset` | `0` | Number of messages skipped from the start of the selection |
 | `order` | `desc` | `desc` selects from the newest message backwards. `asc` selects from the oldest message forwards |
-| `includeSilent` | `false` | `true` includes [silent](/0.1.0/specification/threads/messages#32-presentation-silent) messages. Any other value is `false` |
+| `includeSilent` | `false` | `true` includes [silent](/dsa/0.1.0/specification/threads/messages#32-presentation-silent) messages. Any other value is `false` |
 | `depth` | `0` | Maximum message depth included |
 
 ```typescript
@@ -322,7 +322,7 @@ interface MessagesPage {
 ```
 
 1. A successful request **MUST** return `200` with a `MessagesPage`.
-2. Each entry of `messages` **MUST** be a [message record](/0.1.0/specification/threads/messages#1-message-structure) in its decoded form: `attachments` is an array or `null`, and `silent` is a boolean.
+2. Each entry of `messages` **MUST** be a [message record](/dsa/0.1.0/specification/threads/messages#1-message-structure) in its decoded form: `attachments` is an array or `null`, and `silent` is a boolean.
 3. Under `order=desc`, the runtime **MUST** return the selected messages in ascending `created_at` order, so the newest selected message is last.
 4. The runtime **MUST** exclude silent messages unless `includeSilent` is `true`.
 5. The runtime **MUST** exclude messages whose `depth` exceeds the `depth` parameter.
@@ -362,10 +362,10 @@ interface SendMessageResponse {
 1. The runtime **MUST** return `400` when `role` is absent or is not one of the three values above.
 2. The runtime **MUST** return `400` when `content` is empty or absent and `attachments` is empty or absent. Content that holds only white space is empty.
 3. The runtime **MUST** return `423` when the thread is terminated.
-4. The runtime **MUST** store each attachment in the thread's [file system](/0.1.0/specification/threads/filesystem) and reference it from the message's `attachments` as an [`AttachmentRef`](/0.1.0/specification/threads/messages#12-attachment-references). When an attachment's `data` is not valid base64, or the attachment cannot be stored, the runtime **MUST NOT** accept the message: it returns `400` for invalid `data` and a `5xx` status for a storage failure.
+4. The runtime **MUST** store each attachment in the thread's [file system](/dsa/0.1.0/specification/threads/filesystem) and reference it from the message's `attachments` as an [`AttachmentRef`](/dsa/0.1.0/specification/threads/messages#12-attachment-references). When an attachment's `data` is not valid base64, or the attachment cannot be stored, the runtime **MUST NOT** accept the message: it returns `400` for invalid `data` and a `5xx` status for a storage failure.
 5. The runtime **MUST** accept the message durably and return `202` with a `SendMessageResponse` without waiting for the resulting execution.
 6. The runtime **MUST NOT** return `202` for a message it did not accept durably. When acceptance fails, the runtime **MUST** return a `5xx` status (§3.2), and the message **MUST NOT** be delivered.
-7. The runtime **MUST** deliver the accepted message with the semantics of [`queueMessage`](/0.1.0/specification/threads/messages#4-queueing-messages).
+7. The runtime **MUST** deliver the accepted message with the semantics of [`queueMessage`](/dsa/0.1.0/specification/threads/messages#4-queueing-messages).
 8. `messageId` **MUST** be the `id` of the message record once it is persisted.
 9. The runtime **MUST** publish the accepted message to the thread stream (§16) as a `message_data` frame carrying that `messageId`. Until the message is persisted, the frame's record has `status: 'pending'`.
 
@@ -375,7 +375,7 @@ interface SendMessageResponse {
 DELETE {runtime_prefix}/threads/{threadId}/messages/{messageId}
 ```
 
-1. The runtime **MUST** delete the message with the semantics of [`deleteMessage`](/0.1.0/specification/threads/messages#6-deleting-messages).
+1. The runtime **MUST** delete the message with the semantics of [`deleteMessage`](/dsa/0.1.0/specification/threads/messages#6-deleting-messages).
 2. A successful request **MUST** return `200` with the body `{ "success": true }`.
 3. The runtime **MUST** return `404` when the thread holds no message with that id.
 4. This section defines no stream frame for a deletion.
@@ -386,7 +386,7 @@ DELETE {runtime_prefix}/threads/{threadId}/messages/{messageId}
 GET {runtime_prefix}/threads/{threadId}/fs/{path}
 ```
 
-`{path}` is the file's path in the thread's [file system](/0.1.0/specification/threads/filesystem) without its leading `/`, with each path segment percent-encoded. The `path` of an [`AttachmentRef`](/0.1.0/specification/threads/messages#12-attachment-references) is such a path.
+`{path}` is the file's path in the thread's [file system](/dsa/0.1.0/specification/threads/filesystem) without its leading `/`, with each path segment percent-encoded. The `path` of an [`AttachmentRef`](/dsa/0.1.0/specification/threads/messages#12-attachment-references) is such a path.
 
 1. For a stored file, a successful request **MUST** return `200` with the file's bytes as the response body.
 2. The response **MUST** carry the file's MIME type in `Content-Type` and the header `X-Content-Type-Options: nosniff`.
@@ -416,7 +416,7 @@ GET {runtime_prefix}/threads/{threadId}/stream        (WebSocket upgrade)
 |-----------------|---------|---------|
 | `ticket` | absent | A stream ticket (§4) |
 | `depth` | `0` | Maximum message depth delivered on this connection |
-| `includeSilent` | `false` | `true` delivers [silent](/0.1.0/specification/threads/messages#32-presentation-silent) messages on this connection. Any other value is `false` |
+| `includeSilent` | `false` | `true` delivers [silent](/dsa/0.1.0/specification/threads/messages#32-presentation-silent) messages on this connection. Any other value is `false` |
 | `reasoning` | absent | Any value other than the empty string, `0`, or `false` opts this connection in to `reasoning_chunk` frames |
 
 1. The runtime **MUST** reject a request that is not a WebSocket upgrade with `400`.
@@ -434,12 +434,12 @@ type ThreadStreamFrame =
 ```
 
 1. Every frame the runtime sends **MUST** be a text frame containing a JSON object with a string `type`. The heartbeat reply (§16.3) is the only exception.
-2. `thread_status` carries the thread's [run status](/0.1.0/specification/threads/execution-state#4-run-status).
-3. `message_data` carries a complete [message record](/0.1.0/specification/threads/messages#1-message-structure) in `data`: every member that a message read (§11) returns for that message **MUST** be present with the same value. While the message is still being generated, its `status` is `'pending'` and its `content` may be incomplete. `message_id` **MUST** equal `data.id`.
+2. `thread_status` carries the thread's [run status](/dsa/0.1.0/specification/threads/execution-state#4-run-status).
+3. `message_data` carries a complete [message record](/dsa/0.1.0/specification/threads/messages#1-message-structure) in `data`: every member that a message read (§11) returns for that message **MUST** be present with the same value. While the message is still being generated, its `status` is `'pending'` and its `content` may be incomplete. `message_id` **MUST** equal `data.id`.
 4. The record in a `message_data` frame **MUST** have the same form as the record returned by message reads (§11): `attachments` is an array or `null`, and `silent` is a boolean. A runtime **MUST NOT** send a stored encoding of a field in place of that form.
 5. `message_chunk` carries a fragment of the visible content of the assistant message identified by `message_id`.
 6. `reasoning_chunk` carries a transient fragment of model reasoning that accompanies the assistant message identified by `message_id`.
-7. `event` carries one [`state.emit(eventType, data)`](/0.1.0/specification/threads#5-events) call. When the call passes no `data`, the frame's `data` is `null`.
+7. `event` carries one [`state.emit(eventType, data)`](/dsa/0.1.0/specification/threads#5-events) call. When the call passes no `data`, the frame's `data` is `null`.
 8. The `depth` of a `message_data`, `message_chunk`, or `reasoning_chunk` frame **MUST** equal the `depth` of the message identified by `message_id`.
 
 ### 16.2 Delivery
@@ -456,7 +456,7 @@ type ThreadStreamFrame =
 10. A client **MUST** treat `message_data` as a replacement for any record it holds with the same `message_id`.
 11. The content of a `message_data` frame is authoritative. It supersedes the `message_chunk` fragments received for the same `message_id`.
 12. The `reasoning` opt-in governs `reasoning_chunk` frames only. A `reasoning_chunk` fragment is transient: it is not stored, and it cannot be read back.
-13. The runtime **MUST** persist the reasoning a model returns with an assistant message in that message's `reasoning_content` and `reasoning_details` ([Messages §1.3](/0.1.0/specification/threads/messages#13-reasoning)).
+13. The runtime **MUST** persist the reasoning a model returns with an assistant message in that message's `reasoning_content` and `reasoning_details` ([Messages §1.3](/dsa/0.1.0/specification/threads/messages#13-reasoning)).
 14. The runtime **MUST** carry `reasoning_content` and `reasoning_details` identically in message reads (§11) and in `message_data` frames, on every connection regardless of the `reasoning` opt-in.
 15. When the provider delivers an assistant message's content incrementally, that is in more than one delta, the runtime **MUST** send that content as `message_chunk` frames as it arrives, to every connection whose `depth` is at least the message's `depth`.
 16. When the provider delivers reasoning incrementally, the runtime **MUST** send it as `reasoning_chunk` frames to every connection that opted in and whose `depth` is at least the message's `depth`.

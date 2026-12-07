@@ -2,7 +2,7 @@
 
 > Changes from Standard Agent Spec 0.2.0: A runtime reads JSON declarations and enforces installer approvals and settings independently of authoring language.
 
-A conforming runtime MUST read and validate the [manifest and definitions](/0.1.0/specification/declarations) without loading package code. It MUST support the declared behavior hosts of any package it executes. Before running applicable code, it MUST enforce the [installer policy](/0.1.0/specification/installer-approvals) and validate the [installer settings](/0.1.0/specification/settings). The JavaScript and TypeScript sandbox described in §14 applies only when a runtime offers that optional code-execution capability.
+A conforming runtime MUST read and validate the [manifest and definitions](/dsa/0.1.0/specification/declarations) without loading package code. It MUST support the declared behavior hosts of any package it executes. Before running applicable code, it MUST enforce the [installer policy](/dsa/0.1.0/specification/installer-approvals) and validate the [installer settings](/dsa/0.1.0/specification/settings). The JavaScript and TypeScript sandbox described in §14 applies only when a runtime offers that optional code-execution capability.
 
 A runtime is the execution environment that runs Domain Specific Agents on threads. It assembles LLM context, executes tools, enforces stop conditions, persists state, and coordinates parent/child thread communication for subagents.
 
@@ -16,14 +16,14 @@ The runtime **MUST**:
 - enforce configured limits and stop semantics
 - support queued work for idle and active threads
 
-Runtimes may additionally expose [Runtime Streams](/0.1.0/specification/threads/runtime-streams)
+Runtimes may additionally expose [Runtime Streams](/dsa/0.1.0/specification/threads/runtime-streams)
 through `ThreadState.runtimeStreams`. This capability is optional and does not
 change conformance for runtimes that omit it.
 
 ### 1.1 Decision Inference
 
 The runtime **MUST** expose `ThreadState.decide()` in accordance with
-[Decisions](/0.1.0/specification/threads/decisions). Decision invocation is
+[Decisions](/dsa/0.1.0/specification/threads/decisions). Decision invocation is
 independent of conversation execution and **MUST** be available when
 `state.execution` is `null`. Its request, result, provider configuration,
 and conversation semantics are defined by that contract.
@@ -34,10 +34,10 @@ Execution begins when any of the following occurs:
 
 | Trigger | Description |
 |---------|-------------|
-| User message | A new message is injected into the thread (see [Messages](/0.1.0/specification/threads/messages)) |
-| Queued message | `queueMessage()` is called (see [Messages](/0.1.0/specification/threads/messages)) |
-| Queued tool | `queueTool()` is called (see [Tools](/0.1.0/specification/tools)) |
-| Scheduled effect | A scheduled effect alarm fires (see [Effects](/0.1.0/specification/effects)) |
+| User message | A new message is injected into the thread (see [Messages](/dsa/0.1.0/specification/threads/messages)) |
+| Queued message | `queueMessage()` is called (see [Messages](/dsa/0.1.0/specification/threads/messages)) |
+| Queued tool | `queueTool()` is called (see [Tools](/dsa/0.1.0/specification/tools)) |
+| Scheduled effect | A scheduled effect alarm fires (see [Effects](/dsa/0.1.0/specification/effects)) |
 
 If a thread is already executing, new work is queued. If idle, the runtime starts a new execution.
 
@@ -53,7 +53,7 @@ For a **prompt-backed** side, each execution step **MUST** run in order:
 6. Persist tool results
 7. Evaluate stop conditions
 
-For a **handler-backed** side, a turn is a single handler invocation — no context assembly, no model call, no step loop — with exactly-once, in-order delivery per thread. See [Handlers §3–§5](/0.1.0/specification/handlers#3-execution-model). A **human-backed** side's turn parks execution until the human's inbound message arrives.
+For a **handler-backed** side, a turn is a single handler invocation — no context assembly, no model call, no step loop — with exactly-once, in-order delivery per thread. See [Handlers §3–§5](/dsa/0.1.0/specification/handlers#3-execution-model). A **human-backed** side's turn parks execution until the human's inbound message arrives.
 
 ## 4. Context Assembly
 
@@ -74,7 +74,7 @@ Each model-context assembly **MUST** proceed in this order:
 
 The snapshot **MUST** be the set of eligible persisted messages at the moment the runtime starts `filter_messages`. Messages persisted before that moment **MUST** be eligible for the current assembly. Messages injected after that moment **MUST** become eligible for the following assembly.
 
-`injectMessage()` **MUST NOT** restart steps 3–6. Live execution history stays independent of the request context. See [Messages §3](/0.1.0/specification/threads/messages#3-injecting-messages) and [Hooks §3.4](/0.1.0/specification/hooks#34-stored-history-and-the-request-context).
+`injectMessage()` **MUST NOT** restart steps 3–6. Live execution history stays independent of the request context. See [Messages §3](/dsa/0.1.0/specification/threads/messages#3-injecting-messages) and [Hooks §3.4](/dsa/0.1.0/specification/hooks#34-stored-history-and-the-request-context).
 
 Silent messages remain eligible for the snapshot. `silent` affects client presentation only.
 
@@ -114,7 +114,7 @@ Stop evaluation order should be:
 
 ## 7. Subagent Runtime Semantics
 
-Subagents are child threads instantiated from side-declared relationships. Any agent may be composed as a child; see [Subagents](/0.1.0/specification/subagents).
+Subagents are child threads instantiated from side-declared relationships. Any agent may be composed as a child; see [Subagents](/dsa/0.1.0/specification/subagents).
 
 ### 7.1 Parent/Child Threading
 
@@ -252,11 +252,11 @@ When implemented, runtime streams are live, non-durable resources authorized
 by the runtime. Capability names and metadata remain opaque to the shared
 runtime layer. Streams must route to the selected execution host, must not
 park, and must terminate when that host disconnects. See the complete
-[Runtime Streams contract](/0.1.0/specification/threads/runtime-streams).
+[Runtime Streams contract](/dsa/0.1.0/specification/threads/runtime-streams).
 
 ## 14. Code Execution Runtime
 
-This section covers the runtime-side mechanics for implementing `ThreadState.runCode`. The caller-facing contract — signature, options, handle, result shape, usage patterns, and limitations — lives in [Code Execution](/0.1.0/specification/threads/code-execution).
+This section covers the runtime-side mechanics for implementing `ThreadState.runCode`. The caller-facing contract — signature, options, handle, result shape, usage patterns, and limitations — lives in [Code Execution](/dsa/0.1.0/specification/threads/code-execution).
 
 ### 14.1 Isolation
 
@@ -336,7 +336,7 @@ A runtime that implements code execution **MUST**:
 8. Settle the handle with `status: 'terminated'` within 50 ms of `handle.terminate()`.
 9. Marshal values across the boundary by structured clone / callable proxy, with no shared references.
 10. Resolve the configured export per [§14.5](#145-configured-export-resolution).
-11. Return `CodeExecutionResult` with the exact status codes defined in the [caller-facing spec](/0.1.0/specification/threads/code-execution#41-status-values).
+11. Return `CodeExecutionResult` with the exact status codes defined in the [caller-facing spec](/dsa/0.1.0/specification/threads/code-execution#41-status-values).
 12. Create a fresh isolate per call; leak no state between calls.
 
 A runtime **SHOULD**:
@@ -347,7 +347,7 @@ A runtime **SHOULD**:
 
 ## 14. Durable Key-Value Store
 
-`ThreadState.getValue` / `ThreadState.setValue` expose a simple durable key-value store scoped to the thread. The caller-facing surface is specified in [Threads §7](/0.1.0/specification/threads#7-durable-key-value-store); the runtime semantics below define how implementations must back it.
+`ThreadState.getValue` / `ThreadState.setValue` expose a simple durable key-value store scoped to the thread. The caller-facing surface is specified in [Threads §7](/dsa/0.1.0/specification/threads#7-durable-key-value-store); the runtime semantics below define how implementations must back it.
 
 ### 14.1 Runtime Semantics
 
@@ -367,7 +367,7 @@ Runtimes **MAY** enforce implementation-defined caps on key length, value size, 
 
 ## 15. Thread Client API
 
-A runtime **SHOULD** expose the [Thread Client API](/0.1.0/specification/threads/client-api): HTTP routes to list agents, create, list, read, update, and delete threads, read, send, and delete messages, read thread files, and stop execution, plus a WebSocket thread stream and the stream tickets that authorize it. These routes and frames are fixed by the specification so that one client works against any conforming runtime.
+A runtime **SHOULD** expose the [Thread Client API](/dsa/0.1.0/specification/threads/client-api): HTTP routes to list agents, create, list, read, update, and delete threads, read, send, and delete messages, read thread files, and stop execution, plus a WebSocket thread stream and the stream tickets that authorize it. These routes and frames are fixed by the specification so that one client works against any conforming runtime.
 
 A runtime that exposes the API **MUST**:
 - mount every specified route beneath `{runtime_prefix}`

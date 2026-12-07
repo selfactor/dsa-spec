@@ -4,7 +4,7 @@
 
 ## Canonical declaration
 
-The [prompt schema](/0.1.0/schema/prompt.schema.json) defines the JSON form. The [declaration rules](/0.1.0/specification/declarations) apply before execution.
+The [prompt schema](/dsa/0.1.0/schema/prompt.schema.json) defines the JSON form. The [declaration rules](/dsa/0.1.0/specification/declarations) apply before execution.
 
 ```typescript
 const declaration = definePrompt({
@@ -180,7 +180,7 @@ tools: [
 | `env` | `Record<string, string>` | Environment variable values for this tool |
 | `options` | `Record<string, unknown>` | Static tool options |
 
-Prompt-level `env` values serve as defaults. They can be overridden by higher-precedence sources. See the [Tools specification](/0.1.0/specification/tools) for variable declaration details.
+Prompt-level `env` values serve as defaults. They can be overridden by higher-precedence sources. See the [Tools specification](/dsa/0.1.0/specification/tools) for variable declaration details.
 
 ### 3.3 Sub-Prompt Tool Configuration
 
@@ -229,7 +229,7 @@ The `initAttachmentsProperty` allows passing file attachments (images, documents
 
 Prompts do not declare subagent relationships, and a `tools` entry attempting to configure one **MUST** be rejected at definition time.
 
-When a prompt backs an agent side that declares [`subagents` relationships](/0.1.0/specification/subagents), the runtime automatically injects the lifecycle tools — `subagents`, `subagent_create`, and `subagent_message` — scoped to that side's non-hidden relationships. The prompt does nothing to receive them; the *side's declaration* is the grant. The same prompt reused on a side with no relationships receives no lifecycle tools — composition relationships never travel with prompts.
+When a prompt backs an agent side that declares [`subagents` relationships](/dsa/0.1.0/specification/subagents), the runtime automatically injects the lifecycle tools — `subagents`, `subagent_create`, and `subagent_message` — scoped to that side's non-hidden relationships. The prompt does nothing to receive them; the *side's declaration* is the grant. The same prompt reused on a side with no relationships receives no lifecycle tools — composition relationships never travel with prompts.
 
 The names `subagents`, `subagent_create`, and `subagent_message` are reserved in the tool namespace.
 
@@ -296,12 +296,12 @@ For models with extended thinking capabilities:
 
 ### 6.2 Reasoning Levels
 
-The `level` property uses the [reasoning scale](/0.1.0/specification/providers#22-reasoning-levels). An unset `level` uses the model's default reasoning behavior. A level of `0` requests no reasoning.
+The `level` property uses the [reasoning scale](/dsa/0.1.0/specification/providers#22-reasoning-levels). An unset `level` uses the model's default reasoning behavior. A level of `0` requests no reasoning.
 
 ### 6.3 Reasoning Visibility
 
 - When `exclude` is `true`, reasoning is used internally but not returned
-- When `include` is `true` or unset, the runtime supplies the persisted reasoning of earlier assistant messages on later requests ([Messages §1.3](/0.1.0/specification/threads/messages#13-reasoning))
+- When `include` is `true` or unset, the runtime supplies the persisted reasoning of earlier assistant messages on later requests ([Messages §1.3](/dsa/0.1.0/specification/threads/messages#13-reasoning))
 - When `include` is `false`, the runtime does not supply it. The reasoning stays in the persisted message record
 - These can be combined for different use cases
 
@@ -330,7 +330,7 @@ definePrompt({
 - When `hooks` is non-empty, only those hooks form the prompt base set
 - When `hooks` is omitted or empty, the runtime falls back to agent-level hooks
 - Hook IDs reference the `id` property from `defineHook({ hook, id, execute })`
-- See the [Hooks specification](/0.1.0/specification/hooks) for hook definition details
+- See the [Hooks specification](/dsa/0.1.0/specification/hooks) for hook definition details
 
 This allows different prompts within the same agent to use different hooks. For example, a classifier prompt might skip message filtering hooks while a support prompt includes them.
 

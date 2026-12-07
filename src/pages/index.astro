@@ -1,17 +1,23 @@
 ---
-import DocLayout from '../layouts/DocLayout.astro'
-import DocColumn from '../components/DocColumn.astro'
-import PageActions from '../components/PageActions.astro'
-import { getLatestVersion, resolveLatestLinks } from '../lib/content'
-import { compiledContent, getHeadings } from '../data/home.md'
+import CatalogLayout from '../layouts/CatalogLayout.astro'
+import { getLatestVersion } from '../lib/content'
+import { specCatalog, specPath } from '../lib/spec-catalog.mjs'
 
 const version = await getLatestVersion()
-const headings = getHeadings()
-const html = resolveLatestLinks(await compiledContent(), version)
 ---
-<DocLayout version={version} currentPath="/" headings={headings}>
-  <DocColumn headings={headings}>
-    <PageActions markdownUrl="/index.md" />
-    <article class="prose-content is-overview" set:html={html} />
-  </DocColumn>
-</DocLayout>
+<CatalogLayout title="Selfactor Specifications" description="Specifications for Selfactor agents, configuration, and data formats.">
+  <div class="prose-content">
+    <h1>Selfactor Specifications</h1>
+  </div>
+  <ul class="spec-catalog-list">
+    {specCatalog.map(spec => (
+      <li>
+        <a href={specPath(spec.slug)} class="spec-catalog-card">
+          <h2>{spec.title}</h2>
+          <p>{spec.description}</p>
+          {spec.slug === 'dsa' && <span class="spec-catalog-version">v{version}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</CatalogLayout>

@@ -1,10 +1,10 @@
 ---
 import { getCollection, render } from 'astro:content'
-import DocLayout from '../../layouts/DocLayout.astro'
-import DocColumn from '../../components/DocColumn.astro'
-import PageNavigation from '../../components/PageNavigation.astro'
-import PageActions from '../../components/PageActions.astro'
-import { getLatestVersion, getPrevNextPages } from '../../lib/content'
+import DocLayout from '../../../layouts/DocLayout.astro'
+import DocColumn from '../../../components/DocColumn.astro'
+import PageNavigation from '../../../components/PageNavigation.astro'
+import PageActions from '../../../components/PageActions.astro'
+import { getLatestVersion, getPrevNextPages } from '../../../lib/content'
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs')
@@ -29,7 +29,7 @@ const pageTitle = titleMatch ? titleMatch[1] : 'Documentation'
 const { Content, headings } = await render(doc)
 
 // Get current path for sidebar highlighting
-const currentPath = `/${version}/${slug}`
+const currentPath = `/dsa/${version}/${slug}`
 const markdownPath = `${currentPath}.md`
 
 // Extract the group from the slug

@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "wrangler pages deploy dist",
+    "deploy": "pnpm build && node scripts/deploy-pages.mjs",
     "test": "pnpm build && node --test tests/*.test.mjs"
   },
   "dependencies": {

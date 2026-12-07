@@ -2,9 +2,9 @@
 
 Each thread owns an ordered, persistent list of messages — the conversation history the agent reasons over. Tools, hooks, and endpoints read, inject, queue, and update these messages through `ThreadState`.
 
-This page documents the message record, the APIs for manipulating the list, and delivery semantics for queued messages. Thread identity, execution state, and everything else about threads live on the [Threads](/0.1.0/specification/threads) parent page.
+This page documents the message record, the APIs for manipulating the list, and delivery semantics for queued messages. Thread identity, execution state, and everything else about threads live on the [Threads](/dsa/0.1.0/specification/threads) parent page.
 
-> **Note:** The APIs on this page mutate persisted message storage. To modify, inject, or filter messages **non-destructively** — only for the current model call, with the stored history untouched — use [Hooks](/0.1.0/specification/hooks), specifically `filter_messages`, `prefilter_llm_history`, `before_create_message`, and `before_update_message`.
+> **Note:** The APIs on this page mutate persisted message storage. To modify, inject, or filter messages **non-destructively** — only for the current model call, with the stored history untouched — use [Hooks](/dsa/0.1.0/specification/hooks), specifically `filter_messages`, `prefilter_llm_history`, `before_create_message`, and `before_update_message`.
 
 ## 1. Message Structure
 
@@ -50,7 +50,7 @@ These are conventions, not requirements: consumers **MUST** tolerate their absen
 
 ### 1.2 Attachment References
 
-An attachment is a file in the thread's [file system](/0.1.0/specification/threads/filesystem) that a message references.
+An attachment is a file in the thread's [file system](/dsa/0.1.0/specification/threads/filesystem) that a message references.
 
 ```typescript
 interface AttachmentRef {
@@ -71,7 +71,7 @@ interface AttachmentRef {
 Many models require the reasoning of their earlier turns to be returned to them on later requests. Reasoning is therefore part of the persisted message record.
 
 1. When a model returns reasoning with an assistant message, the runtime **MUST** persist it with that message: the reasoning text in `reasoning_content`, and any provider-specific reasoning data in `reasoning_details`.
-2. On a later request in the same thread, the runtime **MUST** supply the persisted reasoning of each assistant message that remains in the request context after [context assembly](/0.1.0/infrastructure/runtime#4-context-assembly) and request-context hooks, in a form the selected provider and model accept. The exception is a prompt that sets [`reasoning.include`](/0.1.0/specification/prompts#6-reasoning-configuration) to `false`: for that prompt's requests the runtime **MUST NOT** supply persisted reasoning.
+2. On a later request in the same thread, the runtime **MUST** supply the persisted reasoning of each assistant message that remains in the request context after [context assembly](/dsa/0.1.0/infrastructure/runtime#4-context-assembly) and request-context hooks, in a form the selected provider and model accept. The exception is a prompt that sets [`reasoning.include`](/dsa/0.1.0/specification/prompts#6-reasoning-configuration) to `false`: for that prompt's requests the runtime **MUST NOT** supply persisted reasoning.
 3. The runtime **MUST NOT** supply the reasoning of a message that is excluded from the request context.
 4. When the selected provider or model does not accept a message's `reasoning_details`, the runtime **MUST** omit them from the request or convert them to a form it accepts. It **MUST NOT** send them unchanged. The persisted record is not altered.
 5. `reasoning_content` **MUST** be `null` or absent when, and only when, the model returned no reasoning text for the message. `reasoning_details` **MUST** be `null` or absent when, and only when, the model returned no provider-specific reasoning data for the message.
@@ -116,7 +116,7 @@ const message = await state.injectMessage({
 
 `injectMessage()` creates a persisted conversation message. The same contract applies during active execution and at rest.
 
-- Implementations **MUST** invoke `before_create_message` and `after_create_message` for every successful injection. See [Hooks §4](/0.1.0/specification/hooks#4-message-lifecycle-hooks).
+- Implementations **MUST** invoke `before_create_message` and `after_create_message` for every successful injection. See [Hooks §4](/dsa/0.1.0/specification/hooks#4-message-lifecycle-hooks).
 - The returned promise **MUST** resolve after the message is persisted and available through thread message APIs (`getMessage`, `getMessages`).
 - `injectMessage()` **MUST NOT** recursively restart request-context hooks (`filter_messages`, `prefilter_llm_history`).
 
@@ -133,11 +133,11 @@ const message = await state.injectMessage({
 
 During an active execution, a successfully injected message **MUST** become observable to subsequent tools and hooks in that execution.
 
-[`execution.messageHistory`](/0.1.0/specification/threads/execution-state#22-live-execution-history) **MUST** represent live chronological persisted execution history. It **MUST** include silent messages. Synthetic or transformed messages returned by request-context hooks **MUST** remain confined to the request context.
+[`execution.messageHistory`](/dsa/0.1.0/specification/threads/execution-state#22-live-execution-history) **MUST** represent live chronological persisted execution history. It **MUST** include silent messages. Synthetic or transformed messages returned by request-context hooks **MUST** remain confined to the request context.
 
 ### 3.4 Context snapshot assignment
 
-Each model-context assembly takes a stable snapshot of eligible persisted history. See [Runtime §4](/0.1.0/infrastructure/runtime#4-context-assembly) and [Hooks §3.4](/0.1.0/specification/hooks#34-stored-history-and-the-request-context).
+Each model-context assembly takes a stable snapshot of eligible persisted history. See [Runtime §4](/dsa/0.1.0/infrastructure/runtime#4-context-assembly) and [Hooks §3.4](/dsa/0.1.0/specification/hooks#34-stored-history-and-the-request-context).
 
 - Messages persisted before the snapshot **MUST** be eligible for that assembly.
 - Messages injected after the snapshot begins **MUST** become eligible for the following context assembly.
@@ -159,7 +159,7 @@ await state.queueMessage({
 - `role: 'user'` is the **side B** perspective — a message side A acts on.
 - `role: 'assistant'` is the **side A** perspective — a message side B acts on.
 
-This mapping is independent of what backs each side (human, prompt, or handler). Subagent traffic delivered to a parent lands in the perspective that prompts the relationship's *owning side* to take its turn — see [Subagents §2.1](/0.1.0/specification/subagents#21-the-owning-side).
+This mapping is independent of what backs each side (human, prompt, or handler). Subagent traffic delivered to a parent lands in the perspective that prompts the relationship's *owning side* to take its turn — see [Subagents §2.1](/dsa/0.1.0/specification/subagents#21-the-owning-side).
 
 Queue semantics:
 - If the thread is executing, queued messages are injected before the next LLM request.

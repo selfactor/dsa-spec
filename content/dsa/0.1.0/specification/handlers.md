@@ -4,7 +4,7 @@
 
 ## Canonical declaration
 
-The [handler schema](/0.1.0/schema/handler.schema.json) defines the JSON form. The [declaration rules](/0.1.0/specification/declarations) apply before execution.
+The [handler schema](/dsa/0.1.0/schema/handler.schema.json) defines the JSON form. The [declaration rules](/dsa/0.1.0/specification/declarations) apply before execution.
 
 ```typescript
 const declaration = defineHandler({
@@ -54,7 +54,7 @@ if err != nil {
 ```
 
 
-A handler is a function that takes one side's turns in a conversation. When a side of an [agent](/0.1.0/specification/agents) is backed by a handler, the runtime does not call a model to answer an inbound message — it calls the handler function once, with the thread state and the message, and whatever that function does is the side's turn.
+A handler is a function that takes one side's turns in a conversation. When a side of an [agent](/dsa/0.1.0/specification/agents) is backed by a handler, the runtime does not call a model to answer an inbound message — it calls the handler function once, with the thread state and the message, and whatever that function does is the side's turn.
 
 A handler is **not** a hook (hooks decorate turns owned by something else, and their failures are non-fatal), **not** a tool (tools are capabilities a turn-owner chooses to invoke), and **not** an effect (effects run outside the conversation flow). Its only role is backing a side of an agent.
 
@@ -79,11 +79,11 @@ export default defineHandler({
 | `description` | `string` | Optional human-facing summary |
 | `execute` | `(state: ThreadState, message: Message) => Promise<void>` | The turn implementation |
 
-The `message` parameter is the full persisted [`Message`](/0.1.0/specification/threads/messages#1-message-structure) — id, role, content, silent flag, metadata, timestamps. It is not a narrowed view: handlers are trusted definition code, like tools.
+The `message` parameter is the full persisted [`Message`](/dsa/0.1.0/specification/threads/messages#1-message-structure) — id, role, content, silent flag, metadata, timestamps. It is not a narrowed view: handlers are trusted definition code, like tools.
 
 ## 2. Referencing a Handler
 
-A handler is referenced from exactly one place: the `handler` property of a [side configuration](/0.1.0/specification/agents#12-sideconfig).
+A handler is referenced from exactly one place: the `handler` property of a [side configuration](/dsa/0.1.0/specification/agents#12-sideconfig).
 
 ```typescript
 defineAgent({
@@ -105,7 +105,7 @@ A handler-backed side's turn is:
 
 There are no steps, no tool-choice loop, and no model requests for this side. Consequences:
 
-- `maxSteps`, `stopOnResponse`, `stopTool`, and session bindings are not legal on handler sides — a handler turn has no steps to cap and ends when `execute` returns. Handlers end sessions explicitly via [`state.stopSession()`](/0.1.0/specification/threads#9-subagent-hierarchy-communication-and-termination).
+- `maxSteps`, `stopOnResponse`, `stopTool`, and session bindings are not legal on handler sides — a handler turn has no steps to cap and ends when `execute` returns. Handlers end sessions explicitly via [`state.stopSession()`](/dsa/0.1.0/specification/threads#9-subagent-hierarchy-communication-and-termination).
 - When the agent sets `maxSessionTurns`, a handler turn counts toward the exchange cap exactly like a prompt turn — exchange counting is uniform across backings.
 
 ## 4. Delivery Semantics
@@ -132,11 +132,11 @@ This is deliberately unlike hooks (whose failures are non-fatal to the turn they
 
 ## 6. Capabilities
 
-A handler receives the full [`ThreadState`](/0.1.0/specification/threads) and may do anything tools can do:
+A handler receives the full [`ThreadState`](/dsa/0.1.0/specification/threads) and may do anything tools can do:
 
 - **Forward** — `(await state.getChildThread(ref)).queueMessage(...)` toward a child, or `state.notifyParent(...)` toward a parent.
-- **Respond** — `state.injectMessage({ role, content })` in its own side's role (`assistant` for side A, `user` for side B — see [perspective mapping](/0.1.0/specification/threads/messages#4-queueing-messages)).
-- **Spawn** — create child instances of the side's declared [relationships](/0.1.0/specification/subagents) via lifecycle APIs.
+- **Respond** — `state.injectMessage({ role, content })` in its own side's role (`assistant` for side A, `user` for side B — see [perspective mapping](/dsa/0.1.0/specification/threads/messages#4-queueing-messages)).
+- **Spawn** — create child instances of the side's declared [relationships](/dsa/0.1.0/specification/subagents) via lifecycle APIs.
 - **Control** — `state.stopSession()`, `state.setStatus()`, effects, environment, key-value store, filesystem.
 
 Handlers need no tool grants for children: the side's `subagents` declarations establish existence and lifecycle, and the handler reaches children through `ThreadState` directly. (The injected lifecycle *tools* exist for prompts — a handler calls the same operations as code.)
@@ -201,4 +201,4 @@ interface HandlerDefinition {
 function defineHandler(options: HandlerDefinition): HandlerDefinition;
 ```
 
-Handler names participate in the [type registry](/0.1.0/specification/type-registry) via `HandlerRegistry`, so `HandlerSide.handler` narrows to defined handler names when generation is active.
+Handler names participate in the [type registry](/dsa/0.1.0/specification/type-registry) via `HandlerRegistry`, so `HandlerSide.handler` narrows to defined handler names when generation is active.

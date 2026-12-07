@@ -1,5 +1,5 @@
 ---
-import { getVersions, getDefaultPage } from '../../lib/content'
+import { getVersions, getDefaultPage } from '../../../lib/content'
 
 export async function getStaticPaths() {
   const versions = await getVersions()
@@ -10,8 +10,8 @@ const { version } = Astro.params
 const defaultPage = await getDefaultPage(version!)
 
 const redirectUrl = defaultPage
-  ? `/${version}/${defaultPage.group}/${defaultPage.slug}`
-  : '/'
+  ? `/dsa/${version}/${defaultPage.group}/${defaultPage.slug}`
+  : '/dsa/'
 ---
 
 <!DOCTYPE html>

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 const read = (path) => readFileSync(fileURLToPath(new URL(`../dist/${path}`, import.meta.url)), 'utf8')
 
 // The homepage takes readers to the language and package contracts.
-for (const page of ['index.html', 'index.md']) {
+for (const page of ['dsa/index.html', 'dsa/index.md']) {
   test(`${page} offers no skill install`, () => {
     const content = read(page)
     assert.doesNotMatch(content, /skills add/)

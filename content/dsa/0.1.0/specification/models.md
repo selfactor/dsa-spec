@@ -4,7 +4,7 @@
 
 ## Canonical declaration
 
-The [model schema](/0.1.0/schema/model.schema.json) defines the JSON form. The [declaration rules](/0.1.0/specification/declarations) apply before execution.
+The [model schema](/dsa/0.1.0/schema/model.schema.json) defines the JSON form. The [declaration rules](/dsa/0.1.0/specification/declarations) apply before execution.
 
 ```typescript
 const declaration = defineModel({
@@ -65,7 +65,7 @@ if err != nil {
 A model definition specifies which Large Language Model (LLM) to use for inference and how to connect to it. Models are referenced by name from prompt definitions and serve as the foundation of the agent system.
 
 Decision inference is defined separately by
-[Decisions](/0.1.0/specification/threads/decisions). Decision providers do not
+[Decisions](/dsa/0.1.0/specification/threads/decisions). Decision providers do not
 back prompts and do not require a conversational model definition.
 
 ## 1. Model Definition
@@ -97,7 +97,7 @@ A model definition **MAY** include the following properties:
 
 ## 2. Provider Reference
 
-The `provider` property accepts a provider factory function imported from a provider package. See the [Providers](/0.1.0/specification/providers) specification for the provider interface.
+The `provider` property accepts a provider factory function imported from a provider package. See the [Providers](/dsa/0.1.0/specification/providers) specification for the provider interface.
 
 ## 3. Fallback Chains
 
@@ -391,7 +391,7 @@ export default defineModel({
 
 > Tip: Prefer the model vendor's published sampling recommendations over provider defaults, and record them here explicitly — an unset parameter silently rides whatever the provider defaults to, which can change under you.
 
-A prompt can set a [reasoning level and visibility](/0.1.0/specification/prompts#6-reasoning-configuration). Sampling settings belong to the model.
+A prompt can set a [reasoning level and visibility](/dsa/0.1.0/specification/prompts#6-reasoning-configuration). Sampling settings belong to the model.
 
 ### 8.6 Backward Compatibility
 
@@ -540,4 +540,4 @@ export default defineModel({
 });
 ```
 
-Provider tools are built-in capabilities embedded in the provider (e.g., OpenAI's web search, file search, code interpreter). See the [Providers specification](/0.1.0/specification/providers#9-provider-tools) for how providers expose tools.
+Provider tools are built-in capabilities embedded in the provider (e.g., OpenAI's web search, file search, code interpreter). See the [Providers specification](/dsa/0.1.0/specification/providers#9-provider-tools) for how providers expose tools.

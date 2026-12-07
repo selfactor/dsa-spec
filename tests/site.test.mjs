@@ -10,12 +10,14 @@ import Ajv2020 from 'ajv/dist/2020.js'
 import { parseHTML } from 'linkedom'
 import { bindSamplePreference } from '../src/lib/sample-preference.mjs'
 import { sampleLanguages } from '../src/lib/sample-languages.mjs'
+import { productionOrigin, siteOrigin } from '../src/lib/site-config.mjs'
+import { deployPages } from '../scripts/deploy-pages.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
 const read = (path) => readFileSync(join(dist, path), 'utf8')
 
-const ORIGIN = process.env.DSA_SPEC_SITE || 'https://dsa.selfactor.io'
+const ORIGIN = siteOrigin
 const latest = readdirSync(join(root, 'content/dsa'))
   .filter((name) => /^\d+\.\d+\.\d+$/.test(name))
   .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0]
@@ -40,12 +42,26 @@ function walk(dir, out = []) {
 test('the homepage states the current version', () => {
   assert.equal(latest, '0.1.0')
   const sentence = `The current release is ${latest}.`
-  assert.ok(read('index.html').replace(/<[^>]+>/g, '').includes(sentence))
-  assert.ok(read('index.md').replaceAll('**', '').includes(sentence))
+  assert.ok(read('dsa/index.html').replace(/<[^>]+>/g, '').includes(sentence))
+  assert.ok(read('dsa/index.md').replaceAll('**', '').includes(sentence))
+})
+
+test('the catalog links the released DSA spec and an unreleased Role placeholder', () => {
+  const { document } = parseHTML(read('index.html'))
+  assert.deepEqual([...document.querySelectorAll('main li > a')].map(link => link.getAttribute('href')), ['/dsa/', '/role/'])
+  const role = read('role/index.html')
+  assert.match(role, /<h1>Role<\/h1>/)
+  assert.match(role, /A specification for Selfactor roles is forthcoming/)
+  assert.match(role, /content="noindex"/)
+  assert.doesNotMatch(role, /v0\.1\.0|application\/ld\+json|schema\.json/)
+  assert.ok(read(`dsa/${latest}/specification/tools/index.html`).includes('Tools'))
+  assert.match(read(`dsa/${latest}/specification/tools.md`), /^# Tools$/m)
+  assert.equal(JSON.parse(read(`dsa/${latest}/schema/tool.schema.json`)).$id,
+    `${productionOrigin}/dsa/${latest}/schema/tool.schema.json`)
 })
 
 test('no current page shows a 1.0.0 version', () => {
-  const pages = walk(join(dist, latest)).concat(join(dist, 'index.html'), join(dist, 'index.md'))
+  const pages = walk(join(dist, 'dsa')).concat(join(dist, 'index.html'))
   const offenders = pages.filter((path) => /\.(html|md)$/.test(path) && readFileSync(path, 'utf8').includes('1.0.0'))
   assert.deepEqual(offenders, [])
 })
@@ -56,7 +72,7 @@ test('the credits preserve attribution and active pages use Selfactor branding',
   for (const file of walk(dist).filter(path => path.endsWith('.html'))) {
     const html = readFileSync(file, 'utf8')
     if (!html.includes('og:site_name')) continue
-    assert.match(html, /property="og:site_name" content="Selfactor DSA Spec"/, file)
+    assert.match(html, /property="og:site_name" content="Selfactor Specifications"/, file)
     assert.match(html, /<footer[^>]*>[\s\S]*?<a href="\/credits"/, file)
     assert.doesNotMatch(html, /Standard Agents Builder|standardagents\.ai|discord\.gg/, file)
   }
@@ -101,7 +117,9 @@ test('the sitemap lists real pages only', () => {
   assert.ok(read('sitemap-index.xml').includes(`${ORIGIN}/sitemap-0.xml`))
   const urls = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
   assert.ok(urls.includes(`${ORIGIN}/`))
-  assert.ok(urls.includes(`${ORIGIN}/${latest}/specification/agents/`))
+  assert.ok(urls.includes(`${ORIGIN}/dsa/`))
+  assert.ok(!urls.includes(`${ORIGIN}/role/`))
+  assert.ok(urls.includes(`${ORIGIN}/dsa/${latest}/specification/agents/`))
   // The 404 page and the /{version} redirect pages are not content.
   assert.deepEqual(urls.filter((url) => /\/404\/?$|\/\d+\.\d+\.\d+\/?$/.test(url)), [])
 })
@@ -109,12 +127,13 @@ test('the sitemap lists real pages only', () => {
 // Each content page names its own share image, and the 404 page names the default.
 const shareImages = {
   'index.html': '/og/index.png',
+  'dsa/index.html': '/og/dsa.png',
   'community/index.html': '/og/community.png',
   'runtimes/index.html': '/og/runtimes.png',
   'models/index.html': '/og/models.png',
-  [`${latest}/specification/agents/index.html`]: `/og/${latest}/specification/agents.png`,
-  [`${latest}/specification/threads/messages/index.html`]: `/og/${latest}/specification/threads/messages.png`,
-  '0.1.0/specification/tools/index.html': '/og/0.1.0/specification/tools.png',
+  [`dsa/${latest}/specification/agents/index.html`]: `/og/dsa/${latest}/specification/agents.png`,
+  [`dsa/${latest}/specification/threads/messages/index.html`]: `/og/dsa/${latest}/specification/threads/messages.png`,
+  [`dsa/${latest}/specification/tools/index.html`]: `/og/dsa/${latest}/specification/tools.png`,
   '404.html': '/og.png',
 }
 
@@ -155,7 +174,7 @@ test('every content page has its own share image', () => {
   for (const page of pages) {
     const html = read(page)
     // The /{version} pages redirect and carry no tags.
-    if (!html.includes('og:image')) continue
+    if (!html.includes('og:image') || html.includes('content="noindex"')) continue
     const image = html.match(/<meta property="og:image" content="([^"]+)"/)[1]
     assert.notEqual(image, `${ORIGIN}/og.png`, page)
     const { width, height } = pngSize(readFileSync(join(dist, new URL(image).pathname)))
@@ -169,14 +188,16 @@ test('the share image check rejects a file that is not a PNG', () => {
 
 test('/latest/ redirects to the latest version', () => {
   const redirects = read('_redirects').split('\n')
-  assert.ok(redirects.includes(`/latest/* /${latest}/:splat 302`))
-  assert.ok(redirects.includes('/latest / 302'))
+  assert.ok(redirects.includes(`/dsa/latest/* /dsa/${latest}/:splat 302`))
+  assert.ok(redirects.includes('/dsa/latest /dsa/ 302'))
+  assert.ok(redirects.includes(`/latest/* /dsa/${latest}/:splat 302`))
+  assert.ok(redirects.includes(`/${latest}/* /dsa/${latest}/:splat 301`))
   // The rules from public/_redirects are kept.
-  assert.ok(redirects.includes(`/${latest}/getting-started/overview / 301`))
+  assert.ok(redirects.includes(`/dsa/${latest}/getting-started/overview /dsa/ 301`))
 })
 
 test('pages tell Cloudflare to leave email addresses alone', () => {
-  const html = read(`${latest}/specification/effects/index.html`)
+  const html = read(`dsa/${latest}/specification/effects/index.html`)
   const open = html.indexOf('<!--email_off-->')
   const close = html.indexOf('<!--/email_off-->')
   const email = html.replace(/<[^>]+>/g, '').includes('user@example.com')
@@ -187,7 +208,7 @@ test('pages tell Cloudflare to leave email addresses alone', () => {
 
 test('canonical declarations validate against the published 2020-12 schemas', () => {
   const ajv = new Ajv2020({ strictRequired: false })
-  const schemaPath = join(latest, 'schema')
+  const schemaPath = join('dsa', latest, 'schema')
   const schemaIds = new Map()
   for (const name of readdirSync(join(dist, schemaPath))) {
     const schema = JSON.parse(read(join(schemaPath, name)))
@@ -195,7 +216,7 @@ test('canonical declarations validate against the published 2020-12 schemas', ()
     ajv.addSchema(schema)
   }
   const declarations = new Map()
-  for (const file of walk(join(dist, latest)).filter(path => path.endsWith('.md'))) {
+  for (const file of walk(join(dist, 'dsa', latest)).filter(path => path.endsWith('.md'))) {
     const source = readFileSync(file, 'utf8')
     for (const [, kind, payload] of source.matchAll(/^```json schema=([a-z-]+)\n([\s\S]*?)^\x60\x60\x60$/gm)) {
       const declaration = JSON.parse(payload)
@@ -205,7 +226,7 @@ test('canonical declarations validate against the published 2020-12 schemas', ()
       assert.equal(validate({ ...declaration, undeclared: true }), false, `${kind} rejects unknown fields`)
       const page = read(file.slice(dist.length + 1, -3) + '/index.html')
       const { document } = parseHTML(page)
-      assert.ok(document.querySelector(`a[href="/${latest}/schema/${kind}.schema.json"]`), `${file} links its schema`)
+      assert.ok(document.querySelector(`a[href="/dsa/${latest}/schema/${kind}.schema.json"]`), `${file} links its schema`)
       const groups = [...document.querySelectorAll('[data-sample-group]')]
       assert.ok(groups.some(group => {
         const panels = [...group.querySelectorAll('[data-sample-panel]')]
@@ -241,7 +262,7 @@ test('canonical declarations validate against the published 2020-12 schemas', ()
   assert.equal(layer({ max_items: 0 }), false)
   assert.equal(layer({ api_key: 'undeclared' }), false)
 
-  const examples = read(`${latest}/getting-started/examples.md`)
+  const examples = read(`dsa/${latest}/getting-started/examples.md`)
   const files = [...examples.matchAll(/^```jsonc schema=([a-z-]+)\n\/\/ (\S+)\n([\s\S]*?)^\x60\x60\x60$/gm)]
   assert.ok(files.length > 0)
   for (const [, kind, path, payload] of files) {
@@ -251,8 +272,8 @@ test('canonical declarations validate against the published 2020-12 schemas', ()
 })
 
 test('installer control requirements describe effect and settings enforcement', () => {
-  const approvals = read(`${latest}/specification/installer-approvals.md`)
-  const settings = read(`${latest}/specification/settings.md`)
+  const approvals = read(`dsa/${latest}/specification/installer-approvals.md`)
+  const settings = read(`dsa/${latest}/specification/settings.md`)
   for (const term of ['read', 'write', 'external', 'spend', 'allow', 'ask', 'deny', 'would', 'Decisions', 'actor', 'package identity and version']) {
     assert.ok(approvals.includes(term), term)
   }
@@ -262,7 +283,7 @@ test('installer control requirements describe effect and settings enforcement', 
 })
 
 test('the language preference persists, synchronizes code panels and survives a page swap', () => {
-  const html = read(`${latest}/specification/tools/index.html`)
+  const html = read(`dsa/${latest}/specification/tools/index.html`)
   const { document, window } = parseHTML(html)
   const saved = new Map()
   const browser = {
@@ -296,7 +317,7 @@ test('the language preference persists, synchronizes code panels and survives a 
 })
 
 test('suite resource rail, file variants, and standalone deployment are present', () => {
-  for (const path of ['index.html', 'community/index.html', 'runtimes/index.html', 'models/index.html', 'credits/index.html', '404.html', `${latest}/specification/tools/index.html`]) {
+  for (const path of ['index.html', 'dsa/index.html', 'role/index.html', 'community/index.html', 'runtimes/index.html', 'models/index.html', 'credits/index.html', '404.html', `dsa/${latest}/specification/tools/index.html`]) {
     const { document } = parseHTML(read(path))
     assert.deepEqual([...document.querySelector('.spec-rail').children].map(node => node.className),
       ['spec-rail-product', 'spec-rail-search', 'spec-rail-suite'], path)
@@ -306,12 +327,12 @@ test('suite resource rail, file variants, and standalone deployment are present'
     }
   }
   const { scripts } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-  assert.equal(scripts.deploy, 'wrangler pages deploy dist')
+  assert.equal(scripts.deploy, 'pnpm build && node scripts/deploy-pages.mjs')
   assert.equal(execFileSync('git', ['diff', '--name-only', 'd6c0325b03a1351d99e7ff06ac28b3757bdc6e15', '--', 'content/0.1.0', 'content/0.2.0'], { cwd: root, encoding: 'utf8' }), '')
 })
 
 test('the file viewer selects corresponding files on a site-wide language change', () => {
-  const { document, window } = parseHTML(read(`${latest}/getting-started/language-bindings/index.html`))
+  const { document, window } = parseHTML(read(`dsa/${latest}/getting-started/language-bindings/index.html`))
   const viewer = document.querySelector('.fv')
   Object.defineProperty(viewer.querySelector('.fv-select'), 'value', { value: '', writable: true })
   const client = readFileSync(join(root, 'src/lib/file-viewer-client.js'), 'utf8')
@@ -328,6 +349,57 @@ test('the file viewer selects corresponding files on a site-wide language change
     document.dispatchEvent(new window.CustomEvent('dsa:sample-language'))
     assert.equal(viewer.querySelector('.fv-panel.is-open'), panel)
   }
+})
+
+function cloudflareFixture({ attached, dns = [], projectExists = true }) {
+  const calls = []
+  const projectName = 'selfactor-dsa-spec'
+  const project = { name: projectName, subdomain: `${projectName}.pages.dev`, production_branch: 'main' }
+  const projectPath = `accounts/account/pages/projects/${projectName}`
+  const domains = `${projectPath}/domains`
+  const records = 'zones/zone/dns_records'
+  const liveDns = [...dns]
+  const api = async (path, { method = 'GET', body } = {}) => {
+    calls.push({ path, method, body })
+    if (path.startsWith('zones?')) return [{ id: 'zone' }]
+    if (path === projectPath) return projectExists ? project : null
+    if (path === 'accounts/account/pages/projects' && method === 'POST') return project
+    if (path === `${domains}/specs.selfactor.io`) return attached ? { status: 'active' } : null
+    if (path === domains && method === 'POST') return { status: 'pending' }
+    if (path === `${records}?name=specs.selfactor.io`) return [...liveDns]
+    if (path === records && method === 'POST') return liveDns.push(body)
+    assert.fail(`Unexpected Cloudflare call ${method} ${path}`)
+  }
+  return {
+    calls, domains, records,
+    options: { api, accountId: 'account', projectName, deploy: branch => calls.push({ deploy: branch }) },
+  }
+}
+
+test('production deploy reuses the existing Pages domain and matching DNS', async () => {
+  const fixture = cloudflareFixture({
+    attached: true, dns: [{ type: 'CNAME', content: 'selfactor-dsa-spec.pages.dev.' }],
+  })
+  assert.deepEqual(await deployPages(fixture.options), { hostname: 'specs.selfactor.io', status: 'active' })
+  assert.deepEqual(fixture.calls.filter(call => call.method === 'POST'), [])
+  assert.deepEqual(fixture.calls.filter(call => call.deploy), [{ deploy: 'main' }])
+})
+
+test('production deploy creates the Pages project, domain, and CNAME when absent', async () => {
+  const fixture = cloudflareFixture({ attached: false, projectExists: false })
+  assert.deepEqual(await deployPages(fixture.options), { hostname: 'specs.selfactor.io', status: 'pending' })
+  assert.deepEqual(fixture.calls.filter(call => call.method === 'POST'), [
+    { method: 'POST', path: 'accounts/account/pages/projects', body: { name: 'selfactor-dsa-spec', production_branch: 'main' } },
+    { method: 'POST', path: fixture.domains, body: { name: 'specs.selfactor.io' } },
+    { method: 'POST', path: fixture.records, body: { type: 'CNAME', name: 'specs.selfactor.io', content: 'selfactor-dsa-spec.pages.dev', proxied: true, ttl: 1 } },
+  ])
+  assert.ok(fixture.calls.findIndex(call => call.deploy) < fixture.calls.findIndex(call => call.path === fixture.domains))
+})
+
+test('conflicting DNS stops production deployment before any publishing or DNS mutation', async () => {
+  const fixture = cloudflareFixture({ attached: false, dns: [{ type: 'A', content: '192.0.2.1' }] })
+  await assert.rejects(deployPages(fixture.options), /already points to a different destination/)
+  assert.ok(fixture.calls.every(call => call.method === 'GET'))
 })
 
 // The model scout's gateway (agent.standardagentbuilder.com,

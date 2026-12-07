@@ -1,8 +1,8 @@
 # Examples
 
-These examples illustrate agent composition and thread behavior. The file viewers use a sample `agents/` folder. A runtime accepts any layout that satisfies the [package contract](/0.1.0/distribution/packaging).
+These examples illustrate agent composition and thread behavior. The file viewers use a sample `agents/` folder. A runtime accepts any layout that satisfies the [package contract](/dsa/0.1.0/distribution/packaging).
 
-The [language bindings](/0.1.0/getting-started/language-bindings) describe illustrative authoring helpers. The TypeScript-only examples inherited from upstream use its original authoring conventions. Convert their declarations to the canonical JSON form and supply behavior entrypoints and effect classes before packaging them as DSA v0.1.0.
+The [language bindings](/dsa/0.1.0/getting-started/language-bindings) describe illustrative authoring helpers. The TypeScript-only examples inherited from upstream use its original authoring conventions. Convert their declarations to the canonical JSON form and supply behavior entrypoints and effect classes before packaging them as DSA v0.1.0.
 
 ## 1. Hello, World
 
@@ -247,9 +247,9 @@ func AssistantDeclaration() (json.RawMessage, error) {
 
 </div>
 
-A person talks to a [model](agents/models/conversational.ts) through this [agent](agents/agents/assistant.ts). An agent has exactly two [sides](/0.1.0/specification/agents#1-sides-and-backings). A [prompt](agents/prompts/assistant.ts) backs side A. A [human](agents/agents/assistant.ts#sideB) backs side B. [`stopOnResponse`](agents/agents/assistant.ts#stopOnResponse) returns the turn to side B after a text reply without tool calls. The [manifest](dsa.json) is the canonical package.
+A person talks to a [model](agents/models/conversational.ts) through this [agent](agents/agents/assistant.ts). An agent has exactly two [sides](/dsa/0.1.0/specification/agents#1-sides-and-backings). A [prompt](agents/prompts/assistant.ts) backs side A. A [human](agents/agents/assistant.ts#sideB) backs side B. [`stopOnResponse`](agents/agents/assistant.ts#stopOnResponse) returns the turn to side B after a text reply without tool calls. The [manifest](dsa.json) is the canonical package.
 
-A chat surface renders on the human side. The model takes side A's turns. See [Models](/0.1.0/specification/models), [Prompts](/0.1.0/specification/prompts), and [Agents](/0.1.0/specification/agents).
+A chat surface renders on the human side. The model takes side A's turns. See [Models](/dsa/0.1.0/specification/models), [Prompts](/dsa/0.1.0/specification/prompts), and [Agents](/dsa/0.1.0/specification/agents).
 
 ## 2. An Agent with Tools
 
@@ -647,7 +647,7 @@ These rules control when the agent stops:
 
 The prompt sets [`includePastTools: true`](agents/prompts/issue_triager.ts#includePastTools). This setting lets the model see the tool result when it triages the issue. The default excludes past tool results. Without the result, the model may call the tool again until it reaches `maxSteps`.
 
-See [Tools](/0.1.0/specification/tools) and [Stop Semantics](/0.1.0/specification/agents#4-stop-semantics).
+See [Tools](/dsa/0.1.0/specification/tools) and [Stop Semantics](/dsa/0.1.0/specification/agents#4-stop-semantics).
 
 ## 3. Hooks
 
@@ -1071,7 +1071,7 @@ An issue can contain an email address. The [`redact_emails` hook](agents/hooks/r
 - The [prompt's `hooks` list](agents/prompts/duplicate_finder.ts#hooks) turns the hook on. The hook runs for the results of every tool in the prompt. An installed hook that no prompt or agent lists does not run.
 - The hook [copies the other fields](agents/hooks/redact_emails.ts#...toolResult). The result keeps its status and attachments.
 
-A hook failure does not stop the turn it decorates. Keep a redaction hook small. See [Hooks](/0.1.0/specification/hooks).
+A hook failure does not stop the turn it decorates. Keep a redaction hook small. See [Hooks](/dsa/0.1.0/specification/hooks).
 
 ## 4. Effects
 
@@ -1334,7 +1334,7 @@ func ReminderAgentDeclaration() (json.RawMessage, error) {
 
 An effect returns nothing to a model. It can run after the conversation is over. This effect gives the person a reminder with [`injectMessage`](agents/effects/send_reminder.ts#injectMessage). The `assistant` role uses side A's perspective. The reminder appears in the thread as a message from side A.
 
-See [Effects](/0.1.0/specification/effects).
+See [Effects](/dsa/0.1.0/specification/effects).
 
 ## 5. Handlers
 
@@ -1474,7 +1474,7 @@ A handler has no automatic reply channel. This handler replies with [`injectMess
 
 The handler reads a token with [`state.env`](agents/handlers/close_command.ts#state.env). A handler declares no variables. Set `GITHUB_TOKEN` for your user account or your runtime instance. The token needs permission to write issues in the repository.
 
-See [Handlers](/0.1.0/specification/handlers).
+See [Handlers](/dsa/0.1.0/specification/handlers).
 
 ## 6. Composition
 
@@ -1978,11 +1978,11 @@ The child reads an issue with [`get_github_issue`](agents/tools/get_github_issue
 
 - The [`submit_triage`](agents/tools/submit_triage.ts) tool carries the result. [`sessionStop`](agents/agents/issue_triage.ts#sessionStop) ends the session when the model calls the tool. The `report` argument becomes the session result.
 - A [handler](agents/handlers/return_reply.ts) backs [side B](agents/agents/issue_triage.ts#sideB). [`stopOnResponse`](agents/agents/issue_triage.ts#stopOnResponse) passes a text reply without tool calls to the handler. [`stopSession`](agents/handlers/return_reply.ts#stopSession) ends the session and returns that text. This gives the parent a result when the model cannot read or label the issue. The handler [skips messages with tool calls](agents/handlers/return_reply.ts#tool_calls). Those messages are steps in the model's work.
-- The prompt's [`requiredSchema`](agents/prompts/issue_triager.ts#requiredSchema) declares a `request` argument. [`initUserMessageProperty`](agents/agents/repo_assistant.ts#initUserMessageProperty) makes that argument the child's [first message](/0.1.0/specification/subagents#61-parent--child).
+- The prompt's [`requiredSchema`](agents/prompts/issue_triager.ts#requiredSchema) declares a `request` argument. [`initUserMessageProperty`](agents/agents/repo_assistant.ts#initUserMessageProperty) makes that argument the child's [first message](/dsa/0.1.0/specification/subagents#61-parent--child).
 
 [`blocking: true`](agents/agents/repo_assistant.ts#blocking) makes the subagent creation call wait for the child's session to close. The call then returns the child's result. The assistant replies to the person.
 
-See [Subagents](/0.1.0/specification/subagents) for the composition rules.
+See [Subagents](/dsa/0.1.0/specification/subagents) for the composition rules.
 
 ## 7. Dual AI agents
 
@@ -2574,7 +2574,7 @@ One side does not see the other side's tool calls. [`banner_artist`](agents/prom
 
 [`generate_image`](agents/tools/generate_image.ts) calls [OpenRouter's image API](agents/tools/generate_image.ts#openrouter.ai). It saves the image with [`writeFile`](agents/tools/generate_image.ts#writeFile). The two sides share the thread's file system.
 
-See [Worker and reviewer agents](/0.1.0/specification/agents#92-worker--reviewer-prompt--prompt).
+See [Worker and reviewer agents](/dsa/0.1.0/specification/agents#92-worker--reviewer-prompt--prompt).
 
 ## 8. Packaging
 
@@ -2843,7 +2843,7 @@ The command adds the package to your project's root [`package.json`](package.jso
 - [`initUserMessageProperty`](agents/agents/repo_assistant.ts#initUserMessageProperty) names an argument that the package's agent declares. Read a package's documentation for its arguments.
 - The packaged agent labels the issue. Its tools need a `GITHUB_TOKEN` that can write issues. Set the variables that the package's documentation lists before you use it.
 
-A package identifies itself with a `standardagent` field in its `package.json`. That field lists the agents available outside the package. See [Packaging](/0.1.0/distribution/packaging).
+A package identifies itself with a `standardagent` field in its `package.json`. That field lists the agents available outside the package. See [Packaging](/dsa/0.1.0/distribution/packaging).
 
 ## 9. Remote Trigger
 
@@ -3214,6 +3214,6 @@ The endpoint receives the request. The agent processes it in the thread:
 
 An agent always has two sides. A [handler](agents/handlers/close_session.ts) backs side B here. [`stopOnResponse`](agents/agents/triage_inbox.ts#stopOnResponse) passes a text reply without tool calls to the handler. The handler's [`stopSession`](agents/handlers/close_session.ts#stopSession) ends the session. The thread stays open for the next issue. The handler [skips messages with tool calls](agents/handlers/close_session.ts#tool_calls). Those messages are steps in the model's work.
 
-Issue text can come from anyone. The prompt [treats it as data](<agents/prompts/inbox_triager.ts#as data>). The tool accepts [a fixed set of labels](agents/tools/apply_triage.ts#z.enum). The thread history grows with each issue. A [`filter_messages` hook](/0.1.0/specification/hooks#32-filter_messages) can limit the messages in each request.
+Issue text can come from anyone. The prompt [treats it as data](<agents/prompts/inbox_triager.ts#as data>). The tool accepts [a fixed set of labels](agents/tools/apply_triage.ts#z.enum). The thread history grows with each issue. A [`filter_messages` hook](/dsa/0.1.0/specification/hooks#32-filter_messages) can limit the messages in each request.
 
-See [Thread Endpoints](/0.1.0/specification/threads/endpoints).
+See [Thread Endpoints](/dsa/0.1.0/specification/threads/endpoints).

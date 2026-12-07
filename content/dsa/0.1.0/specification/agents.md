@@ -4,7 +4,7 @@
 
 ## Canonical declaration
 
-The [agent schema](/0.1.0/schema/agent.schema.json) defines the JSON form. The [declaration rules](/0.1.0/specification/declarations) apply before execution.
+The [agent schema](/dsa/0.1.0/schema/agent.schema.json) defines the JSON form. The [declaration rules](/dsa/0.1.0/specification/declarations) apply before execution.
 
 ```typescript
 const declaration = defineAgent({
@@ -69,10 +69,10 @@ A consistent division of responsibility runs through this page and every page it
 | Backing | Who takes this side's turns | Declared as |
 |---------|-----------------------------|-------------|
 | **Human** | A person, via whatever interface the runtime provides | `{ human: true }` |
-| **Prompt** | A model, driven by a [prompt](/0.1.0/specification/prompts) | `{ prompt: 'name', ... }` |
-| **Handler** | Deterministic code — a [handler](/0.1.0/specification/handlers) | `{ handler: 'name', ... }` |
+| **Prompt** | A model, driven by a [prompt](/dsa/0.1.0/specification/prompts) | `{ prompt: 'name', ... }` |
+| **Handler** | Deterministic code — a [handler](/dsa/0.1.0/specification/handlers) | `{ handler: 'name', ... }` |
 
-A **handler** is a function the runtime calls to take that side's turns — not a hook, not a tool, and not an effect. See [Handlers](/0.1.0/specification/handlers).
+A **handler** is a function the runtime calls to take that side's turns — not a hook, not a tool, and not an effect. See [Handlers](/dsa/0.1.0/specification/handlers).
 
 For a **human** backing, the specification defines only the waiting state: when it is a human-backed side's turn, the session parks awaiting human input, and the turn is fulfilled by an inbound message on that side's perspective. The specification deliberately does **not** define who the person is or how their input arrives — identity, notification, and reply surfaces are runtime and interface concerns.
 
@@ -95,7 +95,7 @@ No other properties are legal on a human side. In particular, `subagents` is a d
 |----------|------|---------|-------------|
 | `prompt` | `string` | Required | Prompt name for this side |
 | `label` | `string` | - | UI/log label |
-| `subagents` | `SubagentRelationship[]` | - | Side-owned child relationships. See [Subagents](/0.1.0/specification/subagents) |
+| `subagents` | `SubagentRelationship[]` | - | Side-owned child relationships. See [Subagents](/dsa/0.1.0/specification/subagents) |
 | `stopOnResponse` | `boolean` | `true` | Stop side turn on text response without tool calls |
 | `stopTool` | `string` | - | Stop side turn when this tool is called |
 | `stopToolResponseProperty` | `string` | - | Extracted property for stop tool outcomes |
@@ -110,7 +110,7 @@ No other properties are legal on a human side. In particular, `subagents` is a d
 |----------|------|-------------|
 | `handler` | `string` | Required — handler name for this side |
 | `label` | `string` | Optional UI/log label |
-| `subagents` | `SubagentRelationship[]` | Side-owned child relationships. See [Subagents](/0.1.0/specification/subagents) |
+| `subagents` | `SubagentRelationship[]` | Side-owned child relationships. See [Subagents](/dsa/0.1.0/specification/subagents) |
 
 Handler sides have no `maxSteps`, `stopOnResponse`, or session bindings: a handler turn is a single invocation, and handlers end sessions through `ThreadState` APIs (`state.stopSession()`) rather than declarative bindings.
 
@@ -119,7 +119,7 @@ Handler sides have no `maxSteps`, `stopOnResponse`, or session bindings: a handl
 The following rules are derived from the sides' backings and are never declared separately:
 
 - **Chat surface** — the primary conversational interface renders wherever a `human` backing is. A human on side A is legal.
-- **Perspective** — role mapping is the single source of perspective truth: `role: 'user'` is the side B perspective, `role: 'assistant'` is the side A perspective — for queueing, injection, and rendering alike. See [Messages](/0.1.0/specification/threads/messages#4-queueing-messages).
+- **Perspective** — role mapping is the single source of perspective truth: `role: 'user'` is the side B perspective, `role: 'assistant'` is the side A perspective — for queueing, injection, and rendering alike. See [Messages](/dsa/0.1.0/specification/threads/messages#4-queueing-messages).
 - **Subagent eligibility** — *any* agent may be composed as a subagent. Composing a child with a human side puts a person's step inside the composition: the child session pauses until that person responds ([§7](#7-human-in-the-loop-composition)).
 - **Termination discipline** — `maxSessionTurns` is *optional on every agent shape*. Exchange counting is uniform across backings: a handler turn counts like a prompt turn when a cap is set. Two prompt-backed sides can ping-pong indefinitely, and a handler that replies to every inbound message can livelock against a prompt side just as hard — the cap is a voluntary safety valve available everywhere, and prompt and handler authors own their termination discipline.
 
@@ -150,7 +150,7 @@ Both sides are explicit. There is no implicit "missing side B is a human" defaul
 | `hooks` | `string[]` | - | Fallback hook IDs |
 | `parentHooks` | `ParentHookRequirement[]` | - | Required hooks automatically contributed to a direct parent composition ([§6](#6-required-parent-hooks)) |
 
-`AgentDefinition` also accepts optional packaging metadata — `packageName`, `version`, `author`, `license` — consumed only when the agent is packed for distribution. See [Packaging](/0.1.0/distribution/packaging).
+`AgentDefinition` also accepts optional packaging metadata — `packageName`, `version`, `author`, `license` — consumed only when the agent is packed for distribution. See [Packaging](/dsa/0.1.0/distribution/packaging).
 
 ## 3. SessionToolBinding
 
@@ -179,13 +179,13 @@ Runtime stop evaluation order for prompt-backed sides:
 3. response stop (`stopOnResponse`)
 4. safety limits (`maxSteps`, `maxSessionTurns`)
 
-A handler-backed side's turn ends when its handler invocation returns ([Handlers §3](/0.1.0/specification/handlers#3-execution-model)). A human-backed side's turn ends when the human's inbound message is persisted.
+A handler-backed side's turn ends when its handler invocation returns ([Handlers §3](/dsa/0.1.0/specification/handlers#3-execution-model)). A human-backed side's turn ends when the human's inbound message is persisted.
 
 ## 5. Tool Exposure
 
 When `exposeAsTool: true`, an agent referenced directly in a prompt's `tools` array is a **handoff**: the tool call transfers control of the *same thread* to the target agent, preserving history. Handoff requires the target agent to have a human side matching the thread's conversational surface.
 
-Composition into a **child thread** is not a prompt-tools concern: it is declared as a `SubagentRelationship` on the composing side. See [Subagents](/0.1.0/specification/subagents). `exposeAsTool` + `toolDescription` are the composability contract — `toolDescription` is the default model-facing description when the agent is composed, and any agent may be composed.
+Composition into a **child thread** is not a prompt-tools concern: it is declared as a `SubagentRelationship` on the composing side. See [Subagents](/dsa/0.1.0/specification/subagents). `exposeAsTool` + `toolDescription` are the composability contract — `toolDescription` is the default model-facing description when the agent is composed, and any agent may be composed.
 
 ## 6. Required Parent Hooks
 
@@ -222,7 +222,7 @@ The following rules are normative:
 - Missing, invalid, or unloadable required hooks **MUST** fail composition closed. Runtimes must not silently run a partially installed child.
 - Duplicate hook IDs within one child's `parentHooks` declaration are invalid.
 
-Required parent hooks are part of the child's public behavioral contract, not an installer side effect. Optional child features that would change this contract require a separately configured child definition; absence from a required list does not mean "best effort." Ordering and provenance are defined in [Hooks §1.3](/0.1.0/specification/hooks#13-hook-scoping).
+Required parent hooks are part of the child's public behavioral contract, not an installer side effect. Optional child features that would change this contract require a separately configured child definition; absence from a required list does not mean "best effort." Ordering and provenance are defined in [Hooks §1.3](/dsa/0.1.0/specification/hooks#13-hook-scoping).
 
 ## 7. Human-in-the-Loop Composition
 
@@ -244,7 +244,7 @@ export default defineAgent({
 });
 ```
 
-An orchestrator declares this child on one of its sides (see [Subagents](/0.1.0/specification/subagents)), spawns it with the proposed action, and the child parks in `awaiting_human` until the approver responds. The runtime does not define who sees the parked session or through which interface they answer — only the waiting state and its fulfillment.
+An orchestrator declares this child on one of its sides (see [Subagents](/dsa/0.1.0/specification/subagents)), spawns it with the proposed action, and the child parks in `awaiting_human` until the approver responds. The runtime does not define who sees the parked session or through which interface they answer — only the waiting state and its fulfillment.
 
 Definition-time note: `subagents` on the *human* side of any agent remains an error — the human side of an approval gate cannot own children.
 
@@ -256,7 +256,7 @@ Implementations **MUST** reject the following at definition time:
 2. `subagents` declared on a human-backed side.
 3. A side with zero backings, or more than one of `human` / `prompt` / `handler`.
 4. A handler side referencing an undefined handler; a prompt side referencing an undefined prompt.
-5. A relationship name (`as`) appearing on both sides of one agent, colliding with another tool name, or colliding with a reserved lifecycle tool name — see [Subagents §2](/0.1.0/specification/subagents#2-ownership-rules).
+5. A relationship name (`as`) appearing on both sides of one agent, colliding with another tool name, or colliding with a reserved lifecycle tool name — see [Subagents §2](/dsa/0.1.0/specification/subagents#2-ownership-rules).
 6. Session bindings (`sessionStop` / `sessionFail` / `sessionStatus`), `maxSteps`, or stop bindings on a non-prompt side.
 7. A session binding that is not in object form ([§3](#3-sessiontoolbinding)).
 
@@ -315,7 +315,7 @@ defineAgent({
 
 ### 9.3 Relay (handler × human)
 
-A deterministic, model-less surface: a person talks to a handler that forwards traffic to a composed child and relays answers back. Zero LLM calls happen on this thread. The full pattern is worked through in [Handlers §9](/0.1.0/specification/handlers#9-worked-example-the-relay):
+A deterministic, model-less surface: a person talks to a handler that forwards traffic to a composed child and relays answers back. Zero LLM calls happen on this thread. The full pattern is worked through in [Handlers §9](/dsa/0.1.0/specification/handlers#9-worked-example-the-relay):
 
 ```typescript
 defineAgent({
@@ -341,7 +341,7 @@ interface HumanSide {
 interface PromptSide {
   prompt: string;                     // StandardAgentSpec.Prompts
   label?: string;
-  subagents?: SubagentRelationship[]; // see /0.1.0/specification/subagents
+  subagents?: SubagentRelationship[]; // see /dsa/0.1.0/specification/subagents
   stopOnResponse?: boolean;
   stopTool?: string;
   stopToolResponseProperty?: string;

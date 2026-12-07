@@ -42,7 +42,7 @@ declare global {
 | `HookIdRegistry` | Hook IDs from `defineHook()` | `StandardAgentSpec.HookIds` |
 | `HandlerRegistry` | Handler names from `defineHandler()` | `StandardAgentSpec.Handlers` |
 
-Registries include the [qualified names](/0.1.0/distribution/packaging#qualified-names) of packed entry agents. They do not include internal package definitions.
+Registries include the [qualified names](/dsa/0.1.0/distribution/packaging#qualified-names) of packed entry agents. They do not include internal package definitions.
 
 ### 1.3 Type Resolution
 
@@ -137,7 +137,7 @@ interface AgentDefinition<N extends string = string> {
 }
 ```
 
-Relationship names (`as`, defaulting to `agent`) — not agent names — are what the runtime-injected `subagent_create` / `subagent_message` tools enumerate in their `agent` argument. See [Subagents §2.3](/0.1.0/specification/subagents#23-aliases).
+Relationship names (`as`, defaulting to `agent`) — not agent names — are what the runtime-injected `subagent_create` / `subagent_message` tools enumerate in their `agent` argument. See [Subagents §2.3](/dsa/0.1.0/specification/subagents#23-aliases).
 
 ## 3. Augmenting the Namespace
 

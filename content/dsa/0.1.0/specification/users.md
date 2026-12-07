@@ -81,7 +81,7 @@ interface UserState {
 
 ### 2.2 Reaching Threads
 
-`thread(threadId)` resolves a `ThreadState` for a thread at rest — the same materialization [thread endpoints](/0.1.0/specification/threads/endpoints) receive (`state.execution` is `null`), without requiring the runtime to address itself over the network.
+`thread(threadId)` resolves a `ThreadState` for a thread at rest — the same materialization [thread endpoints](/dsa/0.1.0/specification/threads/endpoints) receive (`state.execution` is `null`), without requiring the runtime to address itself over the network.
 
 1. `thread()` MUST reject for threads not belonging to the user.
 2. Operations on the resolved `ThreadState` execute in the thread scope; the §2.1 guarantee does not extend across them.
@@ -89,7 +89,7 @@ interface UserState {
 
 ### 2.3 Environment
 
-`env(name)` resolves in this order, the tail of the [thread order](/0.1.0/specification/threads):
+`env(name)` resolves in this order, the tail of the [thread order](/dsa/0.1.0/specification/threads):
 
 1. User-account environment variables
 2. Runtime instance environment variables
@@ -131,7 +131,7 @@ export default defineUserEndpoint(async (req, user, params) => {
 
 ### 3.2 File-Based Routing
 
-User endpoint files live in the project or package `users/` directory — a resource directory parallel to thread endpoints, tools, and hooks. Routing follows the thread-endpoint rules ([Thread Endpoints](/0.1.0/specification/threads/endpoints) §2) — method suffixes, nested directories, `[param]` and `[*]` segments — mounted at:
+User endpoint files live in the project or package `users/` directory — a resource directory parallel to thread endpoints, tools, and hooks. Routing follows the thread-endpoint rules ([Thread Endpoints](/dsa/0.1.0/specification/threads/endpoints) §2) — method suffixes, nested directories, `[param]` and `[*]` segments — mounted at:
 
 ```text
 {runtime_prefix}/users/me/{endpoint_path}
@@ -214,7 +214,7 @@ A runtime SHOULD support the following user-scope hooks. They execute in the use
 | `user_client_detached` | `(user: UserState, client: { id: string; kind?: string }) => void` |
 | `user_value_changed` | `(user: UserState, key: string) => void` |
 
-User-scope hooks are defined like [thread hooks](/0.1.0/specification/hooks) — a file in the `hooks/` directory exporting `defineHook` — but their scoping differs. Thread hooks attach to agents or prompts (Hooks §1.3); the user scope has neither, so a user-scope hook is **project-scoped**: it is active for every user of the project whenever its definition is present. Any number of definitions of the same hook type may exist; all of them execute, in an order the runtime does not guarantee.
+User-scope hooks are defined like [thread hooks](/dsa/0.1.0/specification/hooks) — a file in the `hooks/` directory exporting `defineHook` — but their scoping differs. Thread hooks attach to agents or prompts (Hooks §1.3); the user scope has neither, so a user-scope hook is **project-scoped**: it is active for every user of the project whenever its definition is present. Any number of definitions of the same hook type may exist; all of them execute, in an order the runtime does not guarantee.
 
 ```typescript
 // hooks/track_presence.ts

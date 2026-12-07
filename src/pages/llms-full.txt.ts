@@ -11,7 +11,7 @@ import modelsContent from '../data/models.md?raw'
 // coding agents and answer engines that read a whole site in one request.
 // llms.txt lists the same pages as separate links.
 const unversioned: Record<string, () => string> = {
-  '/': homeContent,
+  '/dsa': homeContent,
   '/community': communityContent,
   '/credits': creditsContent,
   '/runtimes': runtimesContent,
@@ -24,7 +24,7 @@ export const GET: APIRoute = async ({ site }) => {
   const BASE_URL = site!.origin
   const latestVersion = await getLatestVersion()
   const navigation = await getNavigation(latestVersion)
-  const bodies = new Map((await getCollection('docs')).map(doc => [`/${doc.id}`, doc.body ?? '']))
+  const bodies = new Map((await getCollection('docs')).map(doc => [`/dsa/${doc.id}`, doc.body ?? '']))
 
   const hrefs = navigation.flatMap(group =>
     group.items.flatMap(item => [item.href, ...(item.children ?? []).map(child => child.href)]),
@@ -35,11 +35,12 @@ export const GET: APIRoute = async ({ site }) => {
       ? resolveLatestLinks(unversioned[href](), latestVersion)
       : bodies.get(href)
     if (body === undefined) throw new Error(`llms-full.txt: no content for ${href}`)
-    return `Source: ${BASE_URL}${href}\n\n${body.trim()}\n`
+    const source = href === '/dsa' ? '/dsa/' : href
+    return `Source: ${BASE_URL}${source}\n\n${body.trim()}\n`
   })
 
   const header = [
-    '# Selfactor DSA Spec',
+    '# Selfactor Specifications',
     '',
     `Latest version: ${latestVersion}. This file holds every page of the latest version as Markdown, in navigation order. Each page starts with its source URL.`,
     '',

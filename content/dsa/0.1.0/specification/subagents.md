@@ -4,7 +4,7 @@
 
 ## Canonical declaration
 
-The [subagent schema](/0.1.0/schema/subagent.schema.json) defines the JSON form. The [declaration rules](/0.1.0/specification/declarations) apply before execution.
+The [subagent schema](/dsa/0.1.0/schema/subagent.schema.json) defines the JSON form. The [declaration rules](/dsa/0.1.0/specification/declarations) apply before execution.
 
 ```typescript
 const declaration = defineSubagent({
@@ -42,13 +42,13 @@ if err != nil {
 ```
 
 
-A **subagent** is any agent composed as a child of another agent. The child runs in its own isolated [thread](/0.1.0/specification/threads) — messages, filesystem, queue, lifecycle — linked to the parent through the thread hierarchy and the parent's child registry.
+A **subagent** is any agent composed as a child of another agent. The child runs in its own isolated [thread](/dsa/0.1.0/specification/threads) — messages, filesystem, queue, lifecycle — linked to the parent through the thread hierarchy and the parent's child registry.
 
-Any agent may be composed as a child; composing one with a human side [puts a person's step inside the composition](/0.1.0/specification/agents#7-human-in-the-loop-composition). A subagent relationship is part of the agent's structure: it is declared on the agent side that owns it, never inside a prompt's `tools` array.
+Any agent may be composed as a child; composing one with a human side [puts a person's step inside the composition](/dsa/0.1.0/specification/agents#7-human-in-the-loop-composition). A subagent relationship is part of the agent's structure: it is declared on the agent side that owns it, never inside a prompt's `tools` array.
 
 ## 1. SubagentRelationship
 
-Relationships are declared in the `subagents` array of a prompt- or handler-backed [side](/0.1.0/specification/agents#12-sideconfig):
+Relationships are declared in the `subagents` array of a prompt- or handler-backed [side](/dsa/0.1.0/specification/agents#12-sideconfig):
 
 ```typescript
 interface SubagentRelationship {
@@ -74,7 +74,7 @@ interface SubagentRelationship {
 
 | Property | Description |
 |----------|-------------|
-| `agent` | The agent definition to instantiate. It accepts a [qualified name](/0.1.0/distribution/packaging#qualified-names) for a packed entry agent. Any agent is eligible. `exposeAsTool: true` marks an agent as designed for composition. It also supplies the default `toolDescription`. |
+| `agent` | The agent definition to instantiate. It accepts a [qualified name](/dsa/0.1.0/distribution/packaging#qualified-names) for a packed entry agent. Any agent is eligible. `exposeAsTool: true` marks an agent as designed for composition. It also supplies the default `toolDescription`. |
 | `as` | The **relationship name** identifies the relationship in tools, registries, and references. It defaults to the unqualified part of `agent`. Two relationships may target the same `agent` under different `as` names ([§2.3](#23-aliases)). |
 | `description` | Model-facing description override for this relationship. |
 | `maxInstances` | Cap on simultaneous instances. When reached, creation attempts **SHOULD** return a tool error explaining the cap and suggesting messaging an existing instance. |
@@ -92,7 +92,7 @@ For example, `{ agent: '@scope/pkg/researcher' }` has the relationship name `res
 
 ### 2.1 The Owning Side
 
-A relationship **belongs to the side that declares it**. Ownership determines where child traffic lands: `notifyParent` content, implicit completion/failure messages, and status-bearing queue traffic from instances of the relationship are delivered on the **owning side's perspective** — queued in the role that prompts the owning side's next turn (`user` for a side-A-owned relationship, `assistant` for a side-B-owned relationship, per the [perspective mapping](/0.1.0/specification/threads/messages#4-queueing-messages)).
+A relationship **belongs to the side that declares it**. Ownership determines where child traffic lands: `notifyParent` content, implicit completion/failure messages, and status-bearing queue traffic from instances of the relationship are delivered on the **owning side's perspective** — queued in the role that prompts the owning side's next turn (`user` for a side-A-owned relationship, `assistant` for a side-B-owned relationship, per the [perspective mapping](/dsa/0.1.0/specification/threads/messages#4-queueing-messages)).
 
 
 ### 2.2 Single Owner
@@ -151,7 +151,7 @@ In the object form:
 
 When `blocking: true` is combined with `maxInstances: 1` and an instance already exists, `subagent_create` **MUST** behave as **create-or-continue**: message the existing instance and await *that* session's close, rather than erroring on the cap. This is what callers invariably mean by "run the child again."
 
-> **Warning:** A [handler](/0.1.0/specification/handlers#4-delivery-semantics) that awaits a blocking child holds its thread's one-at-a-time delivery slot for the whole child session. Prefer non-blocking spawning from handlers.
+> **Warning:** A [handler](/dsa/0.1.0/specification/handlers#4-delivery-semantics) that awaits a blocking child holds its thread's one-at-a-time delivery slot for the whole child session. Prefer non-blocking spawning from handlers.
 
 ## 4. Instance Lifecycle
 
@@ -192,7 +192,7 @@ Child visibility is pull-based: runtimes inject the `subagents` query tool ([§5
 
 ### 4.3 Human-in-the-Loop Children
 
-A child whose current turn belongs to a human-backed side parks with registry status `awaiting_human`. The session resumes when human input arrives on that side's perspective; the specification defines only this waiting state, not who supplies the input or through which interface ([Agents §7](/0.1.0/specification/agents#7-human-in-the-loop-composition)).
+A child whose current turn belongs to a human-backed side parks with registry status `awaiting_human`. The session resumes when human input arrives on that side's perspective; the specification defines only this waiting state, not who supplies the input or through which interface ([Agents §7](/dsa/0.1.0/specification/agents#7-human-in-the-loop-composition)).
 
 ## 5. Lifecycle Tools
 
@@ -262,7 +262,7 @@ Such children deliver results through another channel — the parent's key-value
 
 ### 6.5 Provenance Metadata
 
-Runtimes **SHOULD** set standard, OPTIONAL provenance metadata on cross-thread traffic (see [Messages §1.1](/0.1.0/specification/threads/messages#11-provenance-metadata-conventions)):
+Runtimes **SHOULD** set standard, OPTIONAL provenance metadata on cross-thread traffic (see [Messages §1.1](/dsa/0.1.0/specification/threads/messages#11-provenance-metadata-conventions)):
 
 - `metadata.subagent_id` — the child instance reference a message relates to.
 - `metadata.forwarded_from` — the origin thread/message of forwarded content.
@@ -280,7 +280,7 @@ The destination thread **MUST** receive destination-local attachment paths.
 
 ## 8. Queue and Termination
 
-These are properties of the underlying thread, not of subagents specifically. See [Threads](/0.1.0/specification/threads):
+These are properties of the underlying thread, not of subagents specifically. See [Threads](/dsa/0.1.0/specification/threads):
 
 - queued messages are durable and ordered; injected before the next step when executing, otherwise forcing the next turn.
 - `terminate()` is the *only* soft-destruction path: it aborts in-flight execution, rejects new execution and queued-message entry, and updates parent registry status to `terminated`.

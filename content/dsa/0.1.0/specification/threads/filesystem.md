@@ -2,7 +2,7 @@
 
 Each thread has an isolated file system for storing files, images, and other binary data. It is addressable through `ThreadState` and survives execution cycles — two separate invocations of the same thread see the same file tree.
 
-This page documents the file system APIs. For an overview of threads themselves, see [Threads](/0.1.0/specification/threads).
+This page documents the file system APIs. For an overview of threads themselves, see [Threads](/dsa/0.1.0/specification/threads).
 
 ## 1. File Record
 

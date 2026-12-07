@@ -4,14 +4,14 @@ A thread is an instance of an agent — the runtime execution context where conv
 
 This page covers the core ideas: what a thread is, its identity, the `ThreadState` interface, and the small primitives that live directly on it (resource loading, tool invocation, effects, events, context, runtime context, subagent hierarchy, lifecycle). Larger surfaces have their own pages:
 
-- [Messages](/0.1.0/specification/threads/messages) — reading, injecting, queuing, updating, deleting
-- [File System](/0.1.0/specification/threads/filesystem) — per-thread file storage, streaming, search
-- [Code Execution](/0.1.0/specification/threads/code-execution) — isolated JS/TS sandbox via `runCode`
-- [Runtime Streams](/0.1.0/specification/threads/runtime-streams) — optional live byte streams supplied by the execution host
-- [Execution State](/0.1.0/specification/threads/execution-state) — step counts, turn control, cancellation
-- [Decisions](/0.1.0/specification/threads/decisions) — explicit context and typed question evaluation
-- [Thread Endpoints](/0.1.0/specification/threads/endpoints) — HTTP APIs that receive a `ThreadState`
-- [Thread Client API](/0.1.0/specification/threads/client-api) — runtime HTTP routes and the WebSocket stream for creating, reading, messaging, and watching threads
+- [Messages](/dsa/0.1.0/specification/threads/messages) — reading, injecting, queuing, updating, deleting
+- [File System](/dsa/0.1.0/specification/threads/filesystem) — per-thread file storage, streaming, search
+- [Code Execution](/dsa/0.1.0/specification/threads/code-execution) — isolated JS/TS sandbox via `runCode`
+- [Runtime Streams](/dsa/0.1.0/specification/threads/runtime-streams) — optional live byte streams supplied by the execution host
+- [Execution State](/dsa/0.1.0/specification/threads/execution-state) — step counts, turn control, cancellation
+- [Decisions](/dsa/0.1.0/specification/threads/decisions) — explicit context and typed question evaluation
+- [Thread Endpoints](/dsa/0.1.0/specification/threads/endpoints) — HTTP APIs that receive a `ThreadState`
+- [Thread Client API](/dsa/0.1.0/specification/threads/client-api) — runtime HTTP routes and the WebSocket stream for creating, reading, messaging, and watching threads
 
 ## 1. Thread Definition
 
@@ -25,7 +25,7 @@ The agent assigned to a thread can change over time while preserving all history
 |----------|----------|
 | **Tool handoff** | Calling an exposed agent with a human side as a tool transfers control to that agent |
 | **Manual handoff** | Queue a tool call to an agent to trigger handoff programmatically |
-| **Subagent composition** | Instantiating a side-declared relationship creates an isolated child thread (no handoff) — see [Subagents](/0.1.0/specification/subagents) |
+| **Subagent composition** | Instantiating a side-declared relationship creates an isolated child thread (no handoff) — see [Subagents](/dsa/0.1.0/specification/subagents) |
 
 Handoffs enable workflows where specialized agents handle different parts of a conversation — a triage agent routes to support, support escalates to billing — all within the same thread with full context preserved.
 
@@ -44,16 +44,16 @@ Handoffs enable workflows where specialized agents handle different parts of a c
 | `children` | `SubagentRegistryEntry[]` | Child subagent registry (readonly) |
 | `terminated` | `number \| null` | Termination timestamp in microseconds, or null when active (readonly) |
 | `arguments` | `Record<string, unknown>` | Arguments supplied when this thread was created or invoked. Subagent initial arguments appear here. See [Thread Arguments](#61-thread-arguments) |
-| `runtimeStreams` | `RuntimeStreams \| undefined` | Optional live runtime byte streams. Feature-detect before use. See [Runtime Streams](/0.1.0/specification/threads/runtime-streams) |
+| `runtimeStreams` | `RuntimeStreams \| undefined` | Optional live runtime byte streams. Feature-detect before use. See [Runtime Streams](/dsa/0.1.0/specification/threads/runtime-streams) |
 | `context` | `Record<string, unknown>` | Mutable per-execution scratch storage. See [Context Storage](#62-per-execution-context) |
-| `execution` | `ExecutionState \| null` | Execution state during active execution, null at rest. See [Execution State](/0.1.0/specification/threads/execution-state) |
+| `execution` | `ExecutionState \| null` | Execution state during active execution, null at rest. See [Execution State](/dsa/0.1.0/specification/threads/execution-state) |
 | `_notPackableRuntimeContext` | `Record<string, unknown> \| undefined` | Runtime-specific context (non-portable). See [Runtime Context](#10-runtime-context-non-portable) |
 
 #### 1.2.2 Methods
 
 The methods directory below is grouped by topic. Topics with their own page link out; the rest are documented on this page.
 
-**Messages** — [Messages →](/0.1.0/specification/threads/messages)
+**Messages** — [Messages →](/dsa/0.1.0/specification/threads/messages)
 
 | Method | Returns | Description |
 |--------|---------|-------------|
@@ -64,7 +64,7 @@ The methods directory below is grouped by topic. Topics with their own page link
 | `updateMessage(messageId, updates)` | `Promise<Message>` | Update existing message |
 | `deleteMessage(messageId)` | `Promise<boolean>` | Delete a message |
 
-**File System** — [File System →](/0.1.0/specification/threads/filesystem)
+**File System** — [File System →](/dsa/0.1.0/specification/threads/filesystem)
 
 | Method | Returns | Description |
 |--------|---------|-------------|
@@ -81,7 +81,7 @@ The methods directory below is grouped by topic. Topics with their own page link
 | `findFiles(pattern)` | `Promise<FindResult>` | Find files by glob |
 | `getFileThumbnail(path)` | `Promise<ArrayBuffer \| null>` | Get image thumbnail |
 
-**Code Execution** — [Code Execution →](/0.1.0/specification/threads/code-execution)
+**Code Execution** — [Code Execution →](/dsa/0.1.0/specification/threads/code-execution)
 
 | Method | Returns | Description |
 |--------|---------|-------------|
@@ -140,13 +140,13 @@ The methods directory below is grouped by topic. Topics with their own page link
 | `getValue(key)` | `Promise<T \| null>` | Read a value from the thread's durable key-value store |
 | `setValue(key, value)` | `Promise<void>` | Write a JSON-serializable value; `null`/`undefined` deletes the key |
 
-**Run status** — see [Execution State §4](/0.1.0/specification/threads/execution-state#4-run-status)
+**Run status** — see [Execution State §4](/dsa/0.1.0/specification/threads/execution-state#4-run-status)
 
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `status()` | `Promise<ThreadStatus>` | Authoritative run status: `idle`, `running`, or `failed`, with `since` and the last stop `reason` |
 
-**Decision inference** — [Decisions →](/0.1.0/specification/threads/decisions)
+**Decision inference** — [Decisions →](/dsa/0.1.0/specification/threads/decisions)
 
 | Method | Returns | Description |
 |--------|---------|-------------|
@@ -156,7 +156,7 @@ The methods directory below is grouped by topic. Topics with their own page link
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `user()` | `Promise<ThreadUser \| null>` | Profile of the thread's user (identity fields only — id, username, role, roles, permissions, email, display_name, avatar_url; never credentials). `roles` optionally contains opaque application roles from the trusted identity authority; see [Users](/0.1.0/specification/users#application-roles). `null` for user-less threads. |
+| `user()` | `Promise<ThreadUser \| null>` | Profile of the thread's user (identity fields only — id, username, role, roles, permissions, email, display_name, avatar_url; never credentials). `roles` optionally contains opaque application roles from the trusted identity authority; see [Users](/dsa/0.1.0/specification/users#application-roles). `null` for user-less threads. |
 
 **Skills** — see [§7.4 Agent Skills](#74-agent-skills)
 
@@ -239,7 +239,7 @@ or the required instance value is missing.
 
 Thread, user, and instance environment values should be encrypted at rest when the runtime supports encrypted storage.
 
-For subagent creation, runtimes may require missing scoped variables to be provided through a pending request flow before boot can continue. See [Subagents §5.2](/0.1.0/specification/subagents#52-scoped-variable-bootstrap).
+For subagent creation, runtimes may require missing scoped variables to be provided through a pending request flow before boot can continue. See [Subagents §5.2](/dsa/0.1.0/specification/subagents#52-scoped-variable-bootstrap).
 
 ## 3. Tool Invocation
 
@@ -279,7 +279,7 @@ Effects are scheduled operations that run outside the normal tool execution cont
 - Execute with their own **ThreadState** context
 - Are ideal for **side effects** that don't need immediate results
 
-Effect definition syntax is specified in [Effects](/0.1.0/specification/effects). Packed effects may use [qualified names](/0.1.0/distribution/packaging#qualified-names) to avoid collisions.
+Effect definition syntax is specified in [Effects](/dsa/0.1.0/specification/effects). Packed effects may use [qualified names](/dsa/0.1.0/distribution/packaging#qualified-names) to avoid collisions.
 
 ### 4.1 Scheduling Effects
 
@@ -335,7 +335,7 @@ state.emit('progress', {
 });
 ```
 
-Events are delivered at most once to every client connected to the [thread stream](/0.1.0/specification/threads/client-api#16-thread-stream), as an `event` frame:
+Events are delivered at most once to every client connected to the [thread stream](/dsa/0.1.0/specification/threads/client-api#16-thread-stream), as an `event` frame:
 
 ```json
 { "type": "event", "eventType": "progress", "data": { "step": 3, "total": 10 }, "timestamp": 1727870000000 }
@@ -403,13 +403,13 @@ not in `context`.
 | **Type** | `Record<string, unknown>` |
 | **Size** | No enforced limit |
 
-For persistent storage across executions, use the [durable key-value store](#7-durable-key-value-store), the [file system](/0.1.0/specification/threads/filesystem), or external storage.
+For persistent storage across executions, use the [durable key-value store](#7-durable-key-value-store), the [file system](/dsa/0.1.0/specification/threads/filesystem), or external storage.
 
 ## 7. Durable Key-Value Store
 
 `getValue` and `setValue` provide a simple durable key-value store scoped to the thread. Values persist across executions, tool calls, hook invocations, and endpoint requests for the lifetime of the thread.
 
-It is one of two ways to store persistent data on a thread, alongside the [file system](/0.1.0/specification/threads/filesystem).
+It is one of two ways to store persistent data on a thread, alongside the [file system](/dsa/0.1.0/specification/threads/filesystem).
 
 ### 7.1 Reading and Writing Values
 
@@ -442,7 +442,7 @@ const prefs = await state.getValue<{ theme: string; locale: string }>('preferenc
 | `env` / `envType` / `setEnv` | Thread → agent → prompt → user → instance | Durable (encrypted at rest when supported) | Configuration and secrets with layered resolution and display/redaction metadata |
 | File system | Thread | Durable | Large or binary payloads |
 
-Runtime semantics and conformance requirements for the durable key-value store live in [Runtime §15](/0.1.0/infrastructure/runtime#15-durable-key-value-store).
+Runtime semantics and conformance requirements for the durable key-value store live in [Runtime §15](/dsa/0.1.0/infrastructure/runtime#15-durable-key-value-store).
 
 ### 7.4 Agent Skills
 
@@ -505,11 +505,11 @@ interface SubagentRegistryEntry {
 }
 ```
 
-Every child instance is a persistent thread: session end (stop, fail, error, or turn-cap) transitions `status` and **never terminates the thread** — only explicit termination does. See [Subagents §4](/0.1.0/specification/subagents#4-instance-lifecycle).
+Every child instance is a persistent thread: session end (stop, fail, error, or turn-cap) transitions `status` and **never terminates the thread** — only explicit termination does. See [Subagents §4](/dsa/0.1.0/specification/subagents#4-instance-lifecycle).
 
 `initialArguments` stores the structured values supplied at child creation. The registry copy is parent-visible metadata; the durable child-side source should live with the child thread's own metadata/properties and be exposed to both child sides as `ThreadState.arguments` and prompt interpolation variables.
 
-See [Subagents](/0.1.0/specification/subagents) for the full lifecycle, communication modes, and cross-thread semantics.
+See [Subagents](/dsa/0.1.0/specification/subagents) for the full lifecycle, communication modes, and cross-thread semantics.
 
 ### 9.1 Cross-Thread Attachment Copying
 

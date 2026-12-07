@@ -148,7 +148,7 @@ export async function renderShareImage(image: ShareImage): Promise<Buffer> {
   const brand = el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 56 }, [
     el('div', { display: 'flex', alignItems: 'center' }, [
       el('img', { width: 56, height: 56 }, undefined, { src: mark, width: 56, height: 56 }),
-      el('div', { marginLeft: 22, fontFamily: 'Inter', fontWeight: 500, fontSize: 28, color: BRAND }, 'Selfactor DSA Spec'),
+      el('div', { marginLeft: 22, fontFamily: 'Inter', fontWeight: 500, fontSize: 28, color: BRAND }, 'Selfactor Specifications'),
     ]),
     image.version
       ? el('div', { fontFamily: 'JetBrains Mono', fontSize: 24, color: QUIET }, `Version ${image.version}`)

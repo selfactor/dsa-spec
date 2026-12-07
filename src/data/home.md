@@ -4,9 +4,9 @@ An open specification for portable, composable domain-specific agents. An agent 
 
 The current release is **{latestVersion}**.
 
-- <a href="/latest/specification/declarations">Read the declaration format</a>
-- <a href="/latest/getting-started/examples">Explore an example package</a>
-- <a href="/latest/getting-started/language-bindings">Use TypeScript, Rust, or Go</a>
+- <a href="/dsa/latest/specification/declarations">Read the declaration format</a>
+- <a href="/dsa/latest/getting-started/examples">Explore an example package</a>
+- <a href="/dsa/latest/getting-started/language-bindings">Use TypeScript, Rust, or Go</a>
 - [Credits](/credits)
 
 ## A portable package

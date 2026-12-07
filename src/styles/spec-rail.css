@@ -59,6 +59,32 @@ html, html.dark, .spec-shell { background: var(--sx-canvas); color: var(--sx-ink
   color: var(--sx-ink-muted);
   font-size: .875rem;
 }
+.spec-catalog {
+  width: min(100% - 2rem, 62rem);
+  min-height: 65vh;
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+.spec-catalog-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+.spec-catalog-card {
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--sx-rule);
+  background: var(--sx-panel);
+  color: var(--sx-ink-2);
+}
+.spec-catalog-card:hover, .spec-catalog-card:focus-visible { border-color: var(--sx-signal); }
+.spec-catalog-card h2 { font-weight: 600; color: var(--sx-ink); }
+.spec-catalog-version { font: .8rem var(--sx-font-data); color: var(--sx-ink-muted); }
+.spec-hub .spec-footer { margin-left: 0; }
 .prose-content, html.dark .prose-content { color: var(--sx-ink-2); }
 .prose-content :is(h1, h2, h3, h4), html.dark .prose-content :is(h1, h2, h3, h4) { color: var(--sx-ink); }
 .prose-content :is(a, h1 .accent), html.dark .prose-content :is(a, h1 .accent), .spec-footer a:hover {

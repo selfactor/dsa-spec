@@ -2,7 +2,7 @@
 
 > Changes from Standard Agent Spec 0.2.0: The DSA package manifest is JSON. A runtime MUST validate it before it loads any executable entrypoint.
 
-A packed Domain Specific Agent is a shareable package. A runtime MUST be able to discover, validate, display, and approve a package using only its data. The [package schema](/0.1.0/schema/package.schema.json) defines the manifest. The [declaration rules](/0.1.0/specification/declarations), [installer approvals](/0.1.0/specification/installer-approvals), and [installer settings](/0.1.0/specification/settings) apply to packed agents.
+A packed Domain Specific Agent is a shareable package. A runtime MUST be able to discover, validate, display, and approve a package using only its data. The [package schema](/dsa/0.1.0/schema/package.schema.json) defines the manifest. The [declaration rules](/dsa/0.1.0/specification/declarations), [installer approvals](/dsa/0.1.0/specification/installer-approvals), and [installer settings](/dsa/0.1.0/specification/settings) apply to packed agents.
 
 ## Portability requirements
 
@@ -189,4 +189,4 @@ The name of a public entry agent SHOULD use a stable, human-readable identifier.
 
 ## Packed Thread Endpoints
 
-The [thread endpoint contract](/0.1.0/specification/threads/endpoints) applies to exported agents. Runtime discovery and invocation MUST enforce namespace isolation and installer policy.
+The [thread endpoint contract](/dsa/0.1.0/specification/threads/endpoints) applies to exported agents. Runtime discovery and invocation MUST enforce namespace isolation and installer policy.

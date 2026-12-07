@@ -1,31 +1,37 @@
 ---
 import { getNavigation } from '../lib/content'
 import { sampleLanguages } from '../lib/sample-languages.mjs'
+import { specCatalog, specPath } from '../lib/spec-catalog.mjs'
 
 const { version } = Astro.props
-const navigation = await getNavigation(version)
-const links = navigation.flatMap(group => group.items.flatMap(item => [item, ...(item.children ?? [])]))
+const navigation = version ? await getNavigation(version) : []
+const links = [
+  ...specCatalog.map(spec => ({ href: specPath(spec.slug), title: spec.title })),
+  ...navigation.flatMap(group => group.items.flatMap(item => [item, ...(item.children ?? [])])),
+]
 ---
 <header class="spec-rail" aria-label="Site header">
   <div class="spec-rail-product">
-    <a class="sx-title-lockup" href="/" aria-label="Selfactor DSA Spec home">
+    <a class="sx-title-lockup" href="/" aria-label="Selfactor Specifications home">
       <span class="sx-title-lockup-mark" data-paint="image" aria-hidden="true"></span>
       <span class="sx-title-lockup-word">selfactor</span>
     </a>
-    <span class="spec-name">DSA Spec</span>
+    <span class="spec-name">Specs</span>
   </div>
   <div class="spec-rail-search" role="search" data-spec-search>
-    <label class="sr-only" for="spec-search">Search the specification</label>
-    <input id="spec-search" type="search" placeholder="Search the specification" autocomplete="off" aria-controls="spec-search-results" />
+    <label class="sr-only" for="spec-search">Search specifications</label>
+    <input id="spec-search" type="search" placeholder="Search specifications" autocomplete="off" aria-controls="spec-search-results" />
     <ul id="spec-search-results" hidden>
       {links.map(link => <li hidden><a href={link.href}>{link.title}</a></li>)}
     </ul>
   </div>
   <div class="spec-rail-suite">
-    <label class="sr-only" for="sample-language">Code language</label>
-    <select id="sample-language" data-sample-select>
-      {sampleLanguages.map(language => <option value={language.id}>{language.label}</option>)}
-    </select>
+    {version && <>
+      <label class="sr-only" for="sample-language">Code language</label>
+      <select id="sample-language" data-sample-select>
+        {sampleLanguages.map(language => <option value={language.id}>{language.label}</option>)}
+      </select>
+    </>}
     <span data-suite-launcher-mount>
       <a href="https://selfactor.io/">Suite</a>
     </span>

@@ -2,7 +2,7 @@
 
 Thread endpoints expose HTTP APIs for thread-specific operations. They automatically look up threads by ID and provide a `ThreadState` instance to the handler.
 
-For the rest of the `ThreadState` surface, see [Threads](/0.1.0/specification/threads).
+For the rest of the `ThreadState` surface, see [Threads](/dsa/0.1.0/specification/threads).
 
 ## 1. Defining Thread Endpoints
 
@@ -129,7 +129,7 @@ The runtime answers the conditions below itself, before any package code runs.
 | No thread endpoint route matches the path under the thread endpoint prefix | `404` |
 
 1. For each condition, the runtime **MUST** return the status in the table.
-2. Each of these responses **MUST** carry the error body of the [Thread Client API](/0.1.0/specification/threads/client-api#32-bodies-and-errors): `{ "error": { "code": string, "message": string } }`. The body **MAY** carry other members. A client decides the outcome from the status.
+2. Each of these responses **MUST** carry the error body of the [Thread Client API](/dsa/0.1.0/specification/threads/client-api#32-bodies-and-errors): `{ "error": { "code": string, "message": string } }`. The body **MAY** carry other members. A client decides the outcome from the status.
 3. The response a thread endpoint's own handler returns, including an error response, is the package's to define.
 
 ## 7. Examples

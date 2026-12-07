@@ -13,8 +13,8 @@ interface Props {
 }
 
 const {
-  title = 'Selfactor DSA Spec',
-  description = 'An open-source standard for creating domain-specific agents that are fine-tuned, portable, and composable.',
+  title = 'Selfactor Specifications',
+  description = 'Specifications for Selfactor agents, configuration, and data formats.',
   noindex = false
 } = Astro.props
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
@@ -22,7 +22,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
 // page, such as the 404 page, names the default image.
 const pageImage = await getShareImage(Astro.url.pathname)
 const shareImage = new URL(pageImage ? `/og/${pageImage.image}.png` : '/og.png', Astro.site)
-const shareImageAlt = pageImage ? pageImage.alt : 'Selfactor DSA Spec'
+const shareImageAlt = pageImage ? pageImage.alt : 'Selfactor Specifications'
 ---
 
 <!DOCTYPE html>
@@ -35,7 +35,7 @@ const shareImageAlt = pageImage ? pageImage.alt : 'Selfactor DSA Spec'
     <meta name="description" content={description} />
     {!noindex && <StructuredData title={title} description={description} />}
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
-    <meta property="og:site_name" content="Selfactor DSA Spec" />
+    <meta property="og:site_name" content="Selfactor Specifications" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

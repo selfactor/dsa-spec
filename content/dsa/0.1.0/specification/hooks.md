@@ -4,7 +4,7 @@
 
 ## Canonical declaration
 
-The [hook schema](/0.1.0/schema/hook.schema.json) defines the JSON form. The [declaration rules](/0.1.0/specification/declarations) apply before execution.
+The [hook schema](/dsa/0.1.0/schema/hook.schema.json) defines the JSON form. The [declaration rules](/dsa/0.1.0/specification/declarations) apply before execution.
 
 ```typescript
 const declaration = defineHook({
@@ -68,11 +68,11 @@ if err != nil {
 
 A hook is an interception point in the agent execution lifecycle. Hooks enable logging, validation, transformation, and side effects at specific moments during execution — without modifying core agent logic.
 
-Hooks are not [handlers](/0.1.0/specification/handlers). A handler **owns a side's turns** — it runs *in place of* a model step, its errors are fatal to the turn, and it is referenced only from a side's `handler` property. A hook **decorates turns owned by something else** — it runs around steps and messages, its failures are non-fatal to the decorated turn, and it may not own a side. If you are choosing between them: code that *is* the conversation participant is a handler; code that observes, filters, or transforms someone else's participation is a hook.
+Hooks are not [handlers](/dsa/0.1.0/specification/handlers). A handler **owns a side's turns** — it runs *in place of* a model step, its errors are fatal to the turn, and it is referenced only from a side's `handler` property. A hook **decorates turns owned by something else** — it runs around steps and messages, its failures are non-fatal to the decorated turn, and it may not own a side. If you are choosing between them: code that *is* the conversation participant is a handler; code that observes, filters, or transforms someone else's participation is a hook.
 
-Thread-hook handlers receive a [`ThreadState`](/0.1.0/specification/threads)
+Thread-hook handlers receive a [`ThreadState`](/dsa/0.1.0/specification/threads)
 and execution provenance. Hooks that run during active execution also receive
-[`state.execution`](/0.1.0/specification/threads/execution-state) with step
+[`state.execution`](/dsa/0.1.0/specification/threads/execution-state) with step
 counts, active dual-side, and abort signal context. User-scope hooks receive
 `UserState` and are not eligible for parent composition.
 
@@ -160,7 +160,7 @@ model visibility.
 
 Child hook IDs resolve in the child's package namespace and execute with the
 parent's `ThreadState`. A missing, invalid, unloadable, or user-scoped required
-hook **MUST** fail composition closed. See [Agents §6](/0.1.0/specification/agents#6-required-parent-hooks).
+hook **MUST** fail composition closed. See [Agents §6](/dsa/0.1.0/specification/agents#6-required-parent-hooks).
 
 At-rest operations have no active prompt. They resolve lifecycle hooks from the
 thread's agent-level `hooks` array.
@@ -181,7 +181,7 @@ defineAgent({
 });
 ```
 
-See the [Prompts](/0.1.0/specification/prompts) and [Agents](/0.1.0/specification/agents) specifications for details on declaring hooks.
+See the [Prompts](/dsa/0.1.0/specification/prompts) and [Agents](/dsa/0.1.0/specification/agents) specifications for details on declaring hooks.
 
 ## 2. Hook Context
 
@@ -189,7 +189,7 @@ See the [Prompts](/0.1.0/specification/prompts) and [Agents](/0.1.0/specificatio
 
 All thread hooks receive a `ThreadState` instance as their first parameter and
 a `HookExecutionContext` as their final parameter. See the
-[Threads](/0.1.0/specification/threads) specification for the complete state
+[Threads](/dsa/0.1.0/specification/threads) specification for the complete state
 interface.
 
 Key properties available during hook execution:
@@ -263,7 +263,7 @@ thread data.
 
 ## 3. Request Context Hooks
 
-These hooks build the request context: the temporary copy of history assembled for one model request. They do not replace live execution history. See [Runtime §4](/0.1.0/infrastructure/runtime#4-context-assembly).
+These hooks build the request context: the temporary copy of history assembled for one model request. They do not replace live execution history. See [Runtime §4](/dsa/0.1.0/infrastructure/runtime#4-context-assembly).
 
 ### 3.1 after_system_message
 
@@ -293,7 +293,7 @@ Called once per model-context assembly on a stable snapshot of eligible persiste
 - Implementations **MUST** take a stable snapshot of eligible persisted history and invoke this hook exactly once on that snapshot.
 - The snapshot **MUST** include silent messages.
 - The returned array **MUST** become the persisted-history input for provider-message transformation.
-- Synthetic or transformed messages returned here **MUST** remain confined to the request context. They **MUST NOT** replace [`execution.messageHistory`](/0.1.0/specification/threads/execution-state#22-live-execution-history).
+- Synthetic or transformed messages returned here **MUST** remain confined to the request context. They **MUST NOT** replace [`execution.messageHistory`](/dsa/0.1.0/specification/threads/execution-state#22-live-execution-history).
 - A message injected from this hook **MUST NOT** restart context assembly. It becomes eligible for the following context assembly.
 
 **Use cases:**
@@ -336,7 +336,7 @@ Called after messages are transformed into LLM chat format, before the request i
 
 Hooks that modify message content **MUST** validate inputs against an expected schema to prevent prompt-injection attacks.
 
-> **Note:** Runtimes may support request-context hooks acting as **policy gates** — refusing to let a request proceed (for example, a moderation gate erroring out of `prefilter_llm_history`). That remains a policy-gate mechanism. It is **not** the sanctioned way to build a model-less side: suppressing every model call to fake deterministic behavior abuses the gate and leaves artifact messages behind. A side whose turns are code is declared with a [handler backing](/0.1.0/specification/handlers).
+> **Note:** Runtimes may support request-context hooks acting as **policy gates** — refusing to let a request proceed (for example, a moderation gate erroring out of `prefilter_llm_history`). That remains a policy-gate mechanism. It is **not** the sanctioned way to build a model-less side: suppressing every model call to fake deterministic behavior abuses the gate and leaves artifact messages behind. A side whose turns are code is declared with a [handler backing](/dsa/0.1.0/specification/handlers).
 
 **Example:**
 ```typescript
@@ -369,7 +369,7 @@ Live execution history and the request context are separate views.
 - The runtime **MUST** then transform the filtered result into provider messages and invoke `prefilter_llm_history` before dispatch.
 - Messages injected after the snapshot begins **MUST** become eligible for the following context assembly.
 - `injectMessage()` **MUST NOT** recursively restart `filter_messages` or `prefilter_llm_history`.
-- [`injectMessage()`](/0.1.0/specification/threads/messages#3-injecting-messages) still applies `before_create_message` and `after_create_message` when a request-context hook persists a message.
+- [`injectMessage()`](/dsa/0.1.0/specification/threads/messages#3-injecting-messages) still applies `before_create_message` and `after_create_message` when a request-context hook persists a message.
 
 ## 4. Message Lifecycle Hooks
 
@@ -440,7 +440,7 @@ Called when a tool call **starts** — before the tool executes, while the model
 ```
 
 **Timing:**
-- When the tool declares a [`progressArgument`](/0.1.0/specification/tools#7-progress-reporting), the hook fires as soon as *just that argument* has finished streaming (not the whole call), passing its value as `progress`. This lets a UI show what the tool is about to do — for example `fixing index.html` — before a large argument such as `content` finishes generating.
+- When the tool declares a [`progressArgument`](/dsa/0.1.0/specification/tools#7-progress-reporting), the hook fires as soon as *just that argument* has finished streaming (not the whole call), passing its value as `progress`. This lets a UI show what the tool is about to do — for example `fixing index.html` — before a large argument such as `content` finishes generating.
 - When the tool does **not** declare a `progressArgument`, the hook fires as soon as the tool call appears in the stream. Its name is known, but `toolCall.function.arguments` **MAY** be an incomplete JSON fragment (or empty), and `progress` is `undefined`.
 
 **Behavior:**

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { getNavigation, getVersions } from '../../../lib/content'
+import { getNavigation, getVersions } from '../../../../lib/content'
 
 export async function getStaticPaths() {
   const versions = await getVersions()

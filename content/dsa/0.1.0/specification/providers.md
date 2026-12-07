@@ -6,7 +6,7 @@ transform responses back into Domain Specific Agent format.
 > Changes from Standard Agent Spec 0.2.0: Model declarations reference a provider by a registered string identifier. Provider adapters are installed by the runtime operator and are outside the agent package.
 
 The interface below defines conversational generation.
-[Decisions](/0.1.0/specification/threads/decisions) defines the separate
+[Decisions](/dsa/0.1.0/specification/threads/decisions) defines the separate
 `DecisionProviderInterface` for typed question evaluation.
 
 ## 1. Provider Interface
@@ -640,7 +640,7 @@ Variable requirements are declared per field:
 - **Required variables**: `required: true`
 - **Optional variables**: set `required: false`
 
-See the [Tools specification](/0.1.0/specification/tools) for details on variable declarations and runtime resolution.
+See the [Tools specification](/dsa/0.1.0/specification/tools) for details on variable declarations and runtime resolution.
 
 ### 10.4 Model-Specific Tools
 

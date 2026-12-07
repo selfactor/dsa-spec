@@ -1,14 +1,14 @@
-# Selfactor DSA Spec
+# Selfactor Specifications
 
-Astro 5 renders the Domain Specific Agent Spec as a static Cloudflare Pages site. TypeScript, Tailwind 4 and the Astro client router implement the documentation. `pnpm test` builds the site and runs the Node tests against `dist/`. `pnpm deploy` deploys the existing build and runs no upstream deploy hook.
+Astro 5 renders the specifications catalog and the Domain Specific Agent Spec as a static Cloudflare Pages site. TypeScript, Tailwind 4 and the Astro client router implement the documentation. `pnpm test` builds the site and checks `dist/`. `pnpm deploy` builds the production site, deploys Pages and attaches its custom domain.
 
 ## Source layout
 
 - `content/dsa/<version>/` holds active and archived DSA releases. The Astro collection, latest redirects, and navigation derive the release from these folder names. Published versions are immutable. Update the current draft or create the next version.
 - `content/0.1.0/` and `content/0.2.0/` are preserved upstream sources outside the DSA collection. Do not edit them.
 - Pages use the first H1 as the title and group slugs in `src/lib/content.ts` for navigation. Document changes on the affected specification pages. Do not add per-version changelog pages.
-- The homepage, community, credits, runtimes and models are unversioned. Links from them use `/latest/` and resolve at build time. Raw Markdown endpoints and `llms-full.txt` retain labeled code fences.
-- JSON Schemas live in `public/<version>/schema/`. Use draft 2020-12. Tag canonical sample fences with `schema=<kind>` and link the schema on its page. Keep the spec runtime-neutral and preserve portability without private RPCs, runtime bindings, source execution during discovery, or undocumented events.
+- The catalog is at `/`. The DSA overview is at `/dsa/`, releases live under `/dsa/<version>/`, and stable links use `/dsa/latest/`. The Role placeholder lives at `/role/`. Raw Markdown endpoints and `llms-full.txt` retain labeled code fences.
+- DSA JSON Schemas live in `public/dsa/<version>/schema/`. Use draft 2020-12. Tag canonical sample fences with `schema=<kind>` and link the schema on its page. Keep the spec runtime-neutral and preserve portability without private RPCs, runtime bindings, source execution during discovery, or undocumented events.
 - When subagent behavior changes, check agents, subagents, handlers, threads, and runtime together.
 - Models use the JSON block under Data in `src/data/models.md`. Keep the displayed recommendations and the raw table in sync with that block. Keep the category IDs and order in sync with the model scout gateway if the external integration is active.
 - The runtimes list is factual and alphabetical. Keep a visible submission route and the open card last.
@@ -24,4 +24,4 @@ Astro 5 renders the Domain Specific Agent Spec as a static Cloudflare Pages site
 
 ## Built output
 
-Build canonical URLs from Astro's configured site origin. The default is `https://dsa.selfactor.io`. Keep the sitemap, redirects, the actual 404 output, the OG image metadata and JSON-LD consistent. The OG images are 1200 by 630. Keep email obfuscation disabled around rendered code samples. Verify using the production build and `pnpm test`.
+Build canonical URLs from Astro's configured site origin. The default is `https://specs.selfactor.io`. Keep the sitemap, redirects, the actual 404 output, the OG image metadata and JSON-LD consistent. The OG images are 1200 by 630. Keep email obfuscation disabled around rendered code samples. Verify using the production build and `pnpm test`.
