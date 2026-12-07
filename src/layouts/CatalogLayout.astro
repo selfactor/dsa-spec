@@ -1,0 +1,16 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import Footer from '../components/Footer.astro'
+import SpecHeader from '../components/SpecHeader.astro'
+
+const { title, description, noindex } = Astro.props
+---
+<BaseLayout title={title} description={description} noindex={noindex}>
+  <div class="spec-shell spec-hub">
+    <SpecHeader />
+    <main id="main" class="spec-catalog">
+      <slot />
+    </main>
+    <Footer />
+  </div>
+</BaseLayout>

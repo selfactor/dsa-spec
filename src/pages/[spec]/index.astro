@@ -1,0 +1,18 @@
+---
+import CatalogLayout from '../../layouts/CatalogLayout.astro'
+import { specCatalog } from '../../lib/spec-catalog.mjs'
+
+export function getStaticPaths() {
+  return specCatalog.filter(spec => spec.status === 'planned')
+    .map(spec => ({ params: { spec: spec.slug }, props: { spec } }))
+}
+
+const { spec } = Astro.props
+---
+<CatalogLayout title={`${spec.title} - Selfactor Specifications`} description={spec.description} noindex>
+  <article class="prose-content">
+    <h1>{spec.title}</h1>
+    <p>{spec.description}</p>
+    <p><a href="/">All specifications</a></p>
+  </article>
+</CatalogLayout>

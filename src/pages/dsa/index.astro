@@ -1,0 +1,17 @@
+---
+import DocLayout from '../../layouts/DocLayout.astro'
+import DocColumn from '../../components/DocColumn.astro'
+import PageActions from '../../components/PageActions.astro'
+import { getLatestVersion, resolveLatestLinks } from '../../lib/content'
+import { compiledContent, getHeadings } from '../../data/home.md'
+
+const version = await getLatestVersion()
+const headings = getHeadings()
+const html = resolveLatestLinks(await compiledContent(), version)
+---
+<DocLayout title="Selfactor DSA Spec" version={version} currentPath="/dsa" headings={headings}>
+  <DocColumn headings={headings}>
+    <PageActions markdownUrl="/dsa/index.md" />
+    <article class="prose-content is-overview" set:html={html} />
+  </DocColumn>
+</DocLayout>

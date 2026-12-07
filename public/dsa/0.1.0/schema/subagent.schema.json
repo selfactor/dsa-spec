@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specs.selfactor.io/dsa/0.1.0/schema/subagent.schema.json",
+  "title": "Subagent",
+  "type": "object",
+  "properties": {
+    "agent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "description": {
+      "type": "string"
+    },
+    "maxInstances": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "immediate": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "nameEnv": {
+              "type": "string",
+              "minLength": 1
+            },
+            "descriptionEnv": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scopedEnv": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "blocking": {
+      "type": "boolean"
+    },
+    "parentCommunication": {
+      "enum": [
+        "implicit",
+        "explicit"
+      ]
+    },
+    "scopedEnv": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "initUserMessageProperty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "initAttachmentsProperty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "initAgentNameProperty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "optional": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hidden": {
+      "type": "boolean"
+    },
+    "extensions": {
+      "$ref": "extensions.schema.json"
+    }
+  },
+  "required": [
+    "agent"
+  ],
+  "additionalProperties": false
+}

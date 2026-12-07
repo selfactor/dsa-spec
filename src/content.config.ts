@@ -4,7 +4,7 @@ import { glob } from 'astro/loaders'
 const docs = defineCollection({
   loader: glob({
     pattern: '**/*.md',
-    base: 'content',
+    base: 'content/dsa',
     generateId: ({ entry }) => {
       // Preserve the original path structure including dots in version numbers
       return entry.replace(/\.md$/, '')

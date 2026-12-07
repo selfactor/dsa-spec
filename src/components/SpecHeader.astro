@@ -1,0 +1,86 @@
+---
+import { getNavigation } from '../lib/content'
+import { sampleLanguages } from '../lib/sample-languages.mjs'
+import { specCatalog, specPath } from '../lib/spec-catalog.mjs'
+
+const { version } = Astro.props
+const navigation = version ? await getNavigation(version) : []
+const links = [
+  ...specCatalog.map(spec => ({ href: specPath(spec.slug), title: spec.title })),
+  ...navigation.flatMap(group => group.items.flatMap(item => [item, ...(item.children ?? [])])),
+]
+---
+<header class="spec-rail" aria-label="Site header">
+  <div class="spec-rail-product">
+    <a class="sx-title-lockup" href="/" aria-label="Selfactor Specifications home">
+      <span class="sx-title-lockup-mark" data-paint="image" aria-hidden="true"></span>
+      <span class="sx-title-lockup-word">selfactor</span>
+    </a>
+    <span class="spec-name">Specs</span>
+  </div>
+  <div class="spec-rail-search" role="search" data-spec-search>
+    <label class="sr-only" for="spec-search">Search specifications</label>
+    <input id="spec-search" type="search" placeholder="Search specifications" autocomplete="off" aria-controls="spec-search-results" />
+    <ul id="spec-search-results" hidden>
+      {links.map(link => <li hidden><a href={link.href}>{link.title}</a></li>)}
+    </ul>
+  </div>
+  <div class="spec-rail-suite">
+    {version && <>
+      <label class="sr-only" for="sample-language">Code language</label>
+      <select id="sample-language" data-sample-select>
+        {sampleLanguages.map(language => <option value={language.id}>{language.label}</option>)}
+      </select>
+    </>}
+    <span data-suite-launcher-mount>
+      <a href="https://selfactor.io/">Suite</a>
+    </span>
+    <label class="sr-only" for="spec-theme">Theme</label>
+    <select id="spec-theme" hidden>
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+    <a class="spec-account" href="https://selfactor.io/login">Account</a>
+  </div>
+</header>
+<script>
+  import { onPage } from '../lib/page-lifecycle'
+  onPage('suite-preference', () => {
+    const choice = document.querySelector<HTMLSelectElement>('#spec-theme')
+    const theme = (window as Window & {
+      SelfactorTheme?: { choice: () => string; set: (value: string) => void }
+    }).SelfactorTheme
+    if (!choice || !theme) return
+    const sync = () => { choice.value = theme.choice() }
+    choice.hidden = false
+    sync()
+    choice.addEventListener('change', () => theme.set(choice.value))
+    window.addEventListener('selfactor:theme', sync)
+    return () => window.removeEventListener('selfactor:theme', sync)
+  })
+  onPage('spec-search', () => {
+    const search = document.querySelector('[data-spec-search]')
+    const input = search?.querySelector('input')
+    const results = search?.querySelector('ul')
+    if (!input || !results) return
+    const items = [...results.querySelectorAll('li')]
+    input.addEventListener('input', () => {
+      const query = input.value.trim().toLowerCase()
+      let count = 0
+      for (const item of items) {
+        const found = Boolean(query) && (item.textContent ?? '').toLowerCase().includes(query)
+        item.hidden = !found || count >= 8
+        if (found) count++
+      }
+      results.hidden = count === 0
+    })
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Escape') results.hidden = true
+      if (event.key === 'ArrowDown') results.querySelector<HTMLElement>('li:not([hidden]) a')?.focus()
+    })
+    search.addEventListener('focusout', event => {
+      if (!search.contains((event as FocusEvent).relatedTarget as Node | null)) results.hidden = true
+    })
+  })
+</script>

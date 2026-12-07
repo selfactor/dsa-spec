@@ -26,10 +26,10 @@ export const groupTitles: Record<string, string> = {
 const groupOrder = ['getting-started', 'guides', 'specification', 'infrastructure', 'distribution']
 
 // Explicit page ordering within specification group (primitives -> complex)
-const specOrder = ['providers', 'models', 'tools', 'effects', 'prompts', 'handlers', 'agents', 'subagents', 'threads', 'users', 'hooks', 'type-registry']
+const specOrder = ['declarations', 'providers', 'models', 'tools', 'effects', 'prompts', 'handlers', 'agents', 'subagents', 'threads', 'users', 'hooks', 'type-registry', 'installer-approvals', 'settings']
 
 // Explicit page ordering within the getting-started group ('overview' always sorts first)
-const gettingStartedOrder = ['overview', 'examples', 'runtimes', 'recommended-models', 'community']
+const gettingStartedOrder = ['overview', 'examples', 'language-bindings', 'runtimes', 'recommended-models', 'community', 'credits']
 
 // Explicit ordering of subpages under a parent slug (per group)
 // Key is "{group}/{parent}", value is the ordered list of child slugs.
@@ -47,10 +47,11 @@ const subpageOrder: Record<string, string[]> = {
 }
 
 // The homepage is the Overview of every version without its own archived Overview.
-const homeItem: BuiltItem = { slug: 'overview', title: 'Overview', href: '/', _orderKey: 'overview' }
+const homeItem: BuiltItem = { slug: 'overview', title: 'Overview', href: '/dsa', _orderKey: 'overview' }
 
 // Community applies to the project as a whole, so every version links to one page.
 const communityItem: BuiltItem = { slug: 'community', title: 'Community', href: '/community', _orderKey: 'community' }
+const creditsItem: BuiltItem = { slug: 'credits', title: 'Credits', href: '/credits', _orderKey: 'credits' }
 
 // The list of runtimes is not part of any version's contract, so every version links to one page.
 const runtimesItem: BuiltItem = { slug: 'runtimes', title: 'Runtimes', href: '/runtimes', _orderKey: 'runtimes' }
@@ -100,9 +101,9 @@ export async function getLatestVersion(): Promise<string> {
 }
 
 // The homepage is not versioned, so src/data/home.md links to specification
-// pages through /latest/ and names the current version as {latestVersion}.
+// pages through /dsa/latest/ and names the current version as {latestVersion}.
 export function resolveLatestLinks(content: string, version: string): string {
-  return content.replaceAll('"/latest/', `"/${version}/`).replaceAll('{latestVersion}', version)
+  return content.replaceAll('"/dsa/latest/', `"/dsa/${version}/`).replaceAll('{latestVersion}', version)
 }
 
 // Check if a page exists
@@ -136,7 +137,7 @@ function buildItem(doc: DocEntry, version: string): { group: string; parent: str
       item: {
         slug,
         title: extractTitle(doc.body || '') || slugToTitle(slug),
-        href: `/${version}/${group}/${slug}`,
+        href: `/dsa/${version}/${group}/${slug}`,
         _orderKey: slug,
       },
     }
@@ -151,7 +152,7 @@ function buildItem(doc: DocEntry, version: string): { group: string; parent: str
       item: {
         slug,
         title: extractTitle(doc.body || '') || slugToTitle(slug),
-        href: `/${version}/${group}/${parent}/${slug}`,
+        href: `/dsa/${version}/${group}/${parent}/${slug}`,
         _orderKey: slug,
       },
     }
@@ -189,7 +190,7 @@ export async function getNavigation(version: string): Promise<NavGroup[]> {
   if (!startItems.some(item => item.slug === 'overview')) {
     startItems.push(homeItem)
   }
-  startItems.push(runtimesItem, modelsItem, communityItem)
+  startItems.push(runtimesItem, modelsItem, communityItem, creditsItem)
 
   // Attach children to their matching top-level items
   for (const group of Object.keys(topLevelByGroup)) {
@@ -251,7 +252,7 @@ export async function getNavigation(version: string): Promise<NavGroup[]> {
 export async function getDefaultPage(version: string): Promise<{ group: string; slug: string } | null> {
   const nav = await getNavigation(version)
   for (const group of nav) {
-    const item = group.items.find(item => item.href.startsWith(`/${version}/`))
+    const item = group.items.find(item => item.href.startsWith(`/dsa/${version}/`))
     if (item) return { group: group.group, slug: item.slug }
   }
   return null

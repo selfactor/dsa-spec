@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specs.selfactor.io/dsa/0.1.0/schema/prompt.schema.json",
+  "title": "Prompt",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "toolDescription": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "text"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "content"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "include"
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "type",
+                  "prompt"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "includeChat": {
+      "type": "boolean"
+    },
+    "includePastTools": {
+      "type": "boolean"
+    },
+    "parallelToolCalls": {
+      "type": "boolean"
+    },
+    "toolChoice": {
+      "enum": [
+        "auto",
+        "none",
+        "required"
+      ]
+    },
+    "requiredSchema": {
+      "$ref": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "options": {
+                "type": "object"
+              },
+              "includeTextResponse": {
+                "type": "boolean"
+              },
+              "includeToolCalls": {
+                "type": "boolean"
+              },
+              "includeErrors": {
+                "type": "boolean"
+              },
+              "initUserMessageProperty": {
+                "type": "string",
+                "minLength": 1
+              },
+              "initAttachmentsProperty": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "$ref": "variable.schema.json"
+      }
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "reasoning": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "maxTokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "exclude": {
+          "type": "boolean"
+        },
+        "include": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "recentImageThreshold": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "effect": {
+      "enum": [
+        "read",
+        "write",
+        "external",
+        "spend"
+      ]
+    },
+    "extensions": {
+      "$ref": "extensions.schema.json"
+    }
+  },
+  "required": [
+    "name",
+    "toolDescription",
+    "model",
+    "prompt"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specs.selfactor.io/dsa/0.1.0/schema/tool.schema.json",
+  "title": "Tool",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entrypoint": {
+      "$ref": "entrypoint.schema.json"
+    },
+    "effect": {
+      "enum": [
+        "read",
+        "write",
+        "external",
+        "spend"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "args": {
+      "$ref": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "uses": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "progressArgument": {
+      "type": "string",
+      "minLength": 1
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "$ref": "variable.schema.json"
+      }
+    },
+    "annotations": {
+      "$ref": "extensions.schema.json"
+    },
+    "extensions": {
+      "$ref": "extensions.schema.json"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "args",
+    "entrypoint",
+    "effect"
+  ],
+  "additionalProperties": false,
+  "not": {
+    "required": [
+      "extensions",
+      "annotations"
+    ]
+  }
+}

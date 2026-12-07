@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specs.selfactor.io/dsa/0.1.0/schema/agent.schema.json",
+  "title": "Agent",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sideA": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "human": {
+              "const": true
+            }
+          },
+          "required": [
+            "human"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "subagents": {
+              "type": "array",
+              "items": {
+                "$ref": "subagent.schema.json"
+              }
+            },
+            "prompt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stopOnResponse": {
+              "type": "boolean"
+            },
+            "stopTool": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stopToolResponseProperty": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxSteps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sessionStop": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "messageProperty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attachmentsProperty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "sessionFail": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "messageProperty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attachmentsProperty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "sessionStatus": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "messageProperty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attachmentsProperty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "prompt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "subagents": {
+              "type": "array",
+              "items": {
+                "$ref": "subagent.schema.json"
+              }
+            },
+            "handler": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "handler"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "sideB": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "human": {
+              "const": true
+            }
+          },
+          "required": [
+            "human"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "subagents": {
+              "type": "array",
+              "items": {
+                "$ref": "subagent.schema.json"
+              }
+            },
+            "prompt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stopOnResponse": {
+              "type": "boolean"
+            },
+            "stopTool": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stopToolResponseProperty": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxSteps": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sessionStop": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "messageProperty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attachmentsProperty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "sessionFail": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "messageProperty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attachmentsProperty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "sessionStatus": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "messageProperty": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "attachmentsProperty": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "prompt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "subagents": {
+              "type": "array",
+              "items": {
+                "$ref": "subagent.schema.json"
+              }
+            },
+            "handler": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "handler"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "maxSessionTurns": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "icon": {
+      "type": "string"
+    },
+    "primary": {
+      "type": "boolean"
+    },
+    "exposeAsTool": {
+      "type": "boolean"
+    },
+    "toolDescription": {
+      "type": "string"
+    },
+    "effect": {
+      "enum": [
+        "read",
+        "write",
+        "external",
+        "spend"
+      ]
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "hooks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "parentHooks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "hook": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stage": {
+            "enum": [
+              "before_parent",
+              "after_parent"
+            ]
+          }
+        },
+        "required": [
+          "hook",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "extensions": {
+      "$ref": "extensions.schema.json"
+    }
+  },
+  "required": [
+    "name",
+    "sideA",
+    "sideB"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "required": ["exposeAsTool"],
+        "properties": { "exposeAsTool": { "const": true } }
+      },
+      "then": { "required": ["effect"] }
+    }
+  ],
+  "additionalProperties": false
+}

@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro'
-import sharp from 'sharp'
-import artwork from '../assets/og.svg?raw'
+import { getShareImage } from '../lib/share-images'
+import { renderShareImage } from '../lib/share-image-render'
 
-// The share image named by the Open Graph and Twitter tags in BaseLayout.astro.
-// Sharing clients need a raster image, so the build renders the SVG artwork.
 export const GET: APIRoute = async () => {
-  const png = await sharp(Buffer.from(artwork)).png({ compressionLevel: 9 }).toBuffer()
+  const image = await getShareImage('/')
+  if (!image) throw new Error('Missing default share image')
+  const png = await renderShareImage(image)
   return new Response(new Uint8Array(png), {
     status: 200,
     headers: { 'Content-Type': 'image/png' },

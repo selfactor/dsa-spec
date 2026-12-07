@@ -1,0 +1,8 @@
+This project derives from Standard Agent Specification v0.2.0 by the Standard
+Agents team, led by Justin Schroeder, from standardagents/spec revision
+d6c0325b03a1351d99e7ff06ac28b3757bdc6e15.
+
+The upstream README and Community page at that revision describe the
+specification as MIT-licensed. The fork base contains no standalone LICENSE or
+identified upstream copyright notice. Confirm the exact upstream notice and
+the license coverage of inherited site assets with the maintainers.

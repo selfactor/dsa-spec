@@ -3,11 +3,11 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { siteOrigin as origin } from '../src/lib/site-config.mjs'
 
 const root = new URL('../', import.meta.url)
-const origin = 'https://standardagentspec.org'
-const organizationId = 'https://standardagents.ai/#organization'
-const versions = readdirSync(new URL('content/', root)).filter(name => /^\d+\.\d+\.\d+$/.test(name))
+const organizationId = 'https://selfactor.io/#organization'
+const versions = readdirSync(new URL('content/dsa/', root)).filter(name => /^\d+\.\d+\.\d+$/.test(name))
   .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
 const latest = versions[0]
 
@@ -30,30 +30,34 @@ function docIds(directory, prefix = '') {
     : entry.name.endsWith('.md') ? [`${prefix}${entry.name.slice(0, -3)}`] : [])
 }
 
-test('the homepage identifies the latest specification and shared publisher', () => {
+test('the catalog identifies the site and the DSA overview identifies the latest release', () => {
   const node = graph('index.html')
   assert.equal(node('WebSite')['@id'], `${origin}/#website`)
   assert.equal(node('WebSite').publisher['@id'], organizationId)
   assert.equal(node('Organization')['@id'], organizationId)
-  assert.equal(node('Organization').name, 'Standard Agents')
-  assert.ok(node('Organization').sameAs.includes('https://github.com/standardagents'))
-  assert.equal(node('CreativeWork')['@id'], `${origin}/#specification`)
-  assert.equal(node('CreativeWork').version, latest)
-  assert.equal(node('WebPage').about['@id'], `${origin}/#specification`)
+  assert.equal(node('Organization').name, 'Selfactor')
+  assert.ok(node('Organization').sameAs.includes('https://github.com/selfactor'))
+  assert.equal(node('WebSite').name, 'Selfactor Specifications')
+  assert.equal(node('CreativeWork'), undefined)
+  assert.deepEqual(node('WebPage').hasPart, [{ '@id': `${origin}/dsa/#webpage` }])
   assert.equal(node('BreadcrumbList'), undefined)
+  const dsa = graph('dsa/index.html')
+  assert.equal(dsa('CreativeWork')['@id'], `${origin}/dsa/#specification`)
+  assert.equal(dsa('CreativeWork').version, latest)
+  assert.equal(dsa('WebPage').about['@id'], `${origin}/dsa/#specification`)
 })
 
 test('every versioned page belongs to its specification and has valid breadcrumbs', () => {
   for (const version of versions) {
-    const ids = docIds(fileURLToPath(new URL(`content/${version}`, root))).map(id => `${version}/${id}`)
-    const specificationId = `${origin}/${version === latest ? '' : `${version}/`}#specification`
+    const ids = docIds(fileURLToPath(new URL(`content/dsa/${version}`, root))).map(id => `dsa/${version}/${id}`)
+    const specificationId = `${origin}/dsa/${version === latest ? '' : `${version}/`}#specification`
     const parts = ids.map(id => `${origin}/${id}/#webpage`).sort()
     for (const id of ids) {
       const node = graph(`${id}/index.html`)
       const work = node('CreativeWork')
       assert.equal(work['@id'], specificationId)
       assert.equal(work.version, version)
-      assert.equal(work.name, 'Standard Agent Specification')
+      assert.equal(work.name, 'Selfactor DSA Spec')
       assert.equal(work.additionalType, 'https://www.wikidata.org/wiki/Q317623')
       assert.equal(work.license, 'https://spdx.org/licenses/MIT.html')
       assert.equal(work.publisher['@id'], organizationId)
@@ -79,10 +83,10 @@ test('every versioned page belongs to its specification and has valid breadcrumb
 })
 
 test('unversioned guides belong to the website', () => {
-  for (const page of ['community', 'runtimes', 'models']) {
+  for (const page of ['community', 'runtimes', 'models', 'credits']) {
     const node = graph(`${page}/index.html`)
     assert.equal(node('WebPage').isPartOf['@id'], `${origin}/#website`)
-    assert.equal(node('CreativeWork').version, latest)
+    assert.equal(node('CreativeWork'), undefined)
     assert.equal(node('BreadcrumbList').itemListElement.at(-1).item, `${origin}/${page}/`)
   }
 })

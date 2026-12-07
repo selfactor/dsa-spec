@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { visit } from 'unist-util-visit'
+import { sampleLanguages } from './sample-languages.mjs'
 
 const CLIENT = readFileSync(new URL('./file-viewer-client.js', import.meta.url), 'utf8')
   .replace(/^\s*\/\/.*$/gm, '')
@@ -11,7 +12,8 @@ const THREAD = /^<figure class="thread"/
 const CHILD_THREAD = /^<figure class="thread" data-thread-child="([^"]+)"/
 const CHILD_ROW = /<a class="thread-child-link" data-thread-child="([^"]+)">/g
 const PATH_COMMENT = /^(?:\/\/|#) (\S+)$/
-const FILE_LINK = /^(agents\/[^#]+\.ts|\.github\/[^#]+\.yml|package\.json)(?:#(.+))?$/
+const extensions = sampleLanguages.map(language => language.extension).join('|')
+const FILE_LINK = new RegExp(`^(agents/[^#]+\\.(?:${extensions})|\\.github/[^#]+\\.yml|package\\.json|dsa\\.json)(?:#(.+))?$`)
 const DIAGRAM_LINK = /<a data-file="([^"]+)"(?: data-mark="([^"]+)")? data-name="([^"]+)">/g
 
 const el = (tagName, properties = {}, children = []) => ({
@@ -127,12 +129,14 @@ function renderViewer({ id, label, thread, children, files }) {
   const filePanel = ({ path, pre }) => {
     const parts = fromRoot(path).split('/')
     const name = parts.pop()
+    const language = sampleLanguages.find(entry => path.endsWith(`.${entry.extension}`))
     return el(
       'section',
       {
         className: ['fv-panel', 'fv-panel--file'],
         id: `${id}-${slug(path)}`,
         dataFvView: path,
+        ...(language ? { dataFvLanguage: language.id } : {}),
         ariaLabel: path,
       },
       [

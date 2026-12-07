@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import opentype from 'opentype.js'
 import satori from 'satori'
 import sharp from 'sharp'
+import { suiteAsset } from './suite-assets.mjs'
 import type { ShareImage, TitleRun } from './share-images'
 
 // Renders a page's share image at build time. Satori lays out the image and
@@ -22,30 +23,13 @@ const TITLE_MAX_LINES = 3
 // The space that the brand row, the gap under it, and the section label take.
 const TITLE_MAX_HEIGHT = HEIGHT - PADDING * 2 - 56 - 48 - 60
 
-// The site's colors in dark mode (global.css).
-const BACKGROUND = '#111827'
-const TITLE = '#f9fafb'
-const ACCENT = '#60a5fa'
-const BRAND = '#e5e7eb'
-const QUIET = '#9ca3af'
-
-// The Standard Agents logo mark (src/components/LogoMark.astro).
-const MARK_PATH =
-  'M44.06,0v44.08H0v105.92h105.93v-44.07h44.07V0H44.06ZM19.09,130.91c-16.47-16.47-5.29-54.45,24.96-85.18v60.2h60.23c-30.73,30.27-68.71,41.47-85.2,24.98ZM105.93,104.29v-60.21h-60.21C76.46,13.8,114.42,2.6,130.91,19.09c16.51,16.49,5.31,54.47-24.98,85.2Z'
-
-function markUri(fill: string, opacity = 1): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150"><path fill="${fill}" fill-opacity="${opacity}" d="${MARK_PATH}"/></svg>`
-  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
-}
-
-const MARK_URI = markUri('#f3f4f6')
-
-// A large, faint copy of the mark sits behind the text on the right. It fills
-// the height inside the image padding, so it never touches an edge.
+// The canonical suite's dark tokens for the fixed image canvas.
+const BACKGROUND = '#0c1117'
+const TITLE = '#e5edf3'
+const ACCENT = '#5bd5e6'
+const BRAND = '#c2ccd6'
+const QUIET = '#99aaba'
 const WATERMARK_SIZE = HEIGHT - PADDING * 2
-const WATERMARK_RIGHT = PADDING
-const WATERMARK_TOP = PADDING
-const WATERMARK_URI = markUri(TITLE, 0.035)
 
 function fontFile(pkg: string, file: string): Buffer {
   return readFileSync(join(process.cwd(), 'node_modules', '@fontsource', pkg, 'files', file))
@@ -55,14 +39,14 @@ let fonts: { satori: Parameters<typeof satori>[1]['fonts']; title: opentype.Font
 
 function loadFonts() {
   if (fonts) return fonts
-  const neuton = fontFile('neuton', 'neuton-latin-400-normal.woff')
+  const inter = fontFile('inter', 'inter-latin-400-normal.woff')
   fonts = {
     satori: [
-      { name: 'Neuton', data: neuton, weight: 400, style: 'normal' },
-      { name: 'Public Sans', data: fontFile('public-sans', 'public-sans-latin-500-normal.woff'), weight: 500, style: 'normal' },
-      { name: 'Lexend', data: fontFile('lexend', 'lexend-latin-400-normal.woff'), weight: 400, style: 'normal' },
+      { name: 'Inter', data: inter, weight: 400, style: 'normal' },
+      { name: 'Inter', data: fontFile('inter', 'inter-latin-500-normal.woff'), weight: 500, style: 'normal' },
+      { name: 'JetBrains Mono', data: fontFile('jetbrains-mono', 'jetbrains-mono-latin-400-normal.woff'), weight: 400, style: 'normal' },
     ],
-    title: opentype.parse(new Uint8Array(neuton).buffer),
+    title: opentype.parse(new Uint8Array(inter).buffer),
   }
   return fonts
 }
@@ -119,7 +103,9 @@ export function layoutTitle(runs: TitleRun[]): TitleLayout {
   // A small margin covers differences between this measure and Satori's.
   const limit = TITLE_WIDTH - 8
   for (let size = TITLE_MAX_SIZE; size >= TITLE_MIN_SIZE; size -= 2) {
-    const measure = (text: string) => font.getAdvanceWidth(text, size)
+    const measure = (text: string) => [...text].reduce(
+      (width, char) => width + (font.charToGlyph(char).advanceWidth ?? 0), 0,
+    ) * size / font.unitsPerEm
     const lines = wrap(list, measure, limit)
     const fits =
       lines.length <= TITLE_MAX_LINES &&
@@ -155,28 +141,29 @@ function titleLine(line: Line, size: number): Node {
 }
 
 export async function renderShareImage(image: ShareImage): Promise<Buffer> {
+  const mark = 'data:image/svg+xml;base64,' + Buffer.from(await suiteAsset('mark.svg')).toString('base64')
   const { satori: satoriFonts } = loadFonts()
   const { size, lines } = layoutTitle(image.title)
 
   const brand = el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 56 }, [
     el('div', { display: 'flex', alignItems: 'center' }, [
-      el('img', { width: 56, height: 56 }, undefined, { src: MARK_URI, width: 56, height: 56 }),
-      el('div', { marginLeft: 22, fontFamily: 'Public Sans', fontWeight: 500, fontSize: 28, color: BRAND }, 'Standard Agent Specification'),
+      el('img', { width: 56, height: 56 }, undefined, { src: mark, width: 56, height: 56 }),
+      el('div', { marginLeft: 22, fontFamily: 'Inter', fontWeight: 500, fontSize: 28, color: BRAND }, 'Selfactor Specifications'),
     ]),
     image.version
-      ? el('div', { fontFamily: 'Lexend', fontSize: 24, color: QUIET }, `Version ${image.version}`)
+      ? el('div', { fontFamily: 'JetBrains Mono', fontSize: 24, color: QUIET }, `Version ${image.version}`)
       : el('div', {}, ''),
   ])
 
   const section = el(
     'div',
-    { display: 'flex', fontFamily: 'Lexend', fontSize: 30, color: ACCENT, height: 60, alignItems: 'flex-start' },
+    { display: 'flex', fontFamily: 'JetBrains Mono', fontSize: 30, color: ACCENT, height: 60, alignItems: 'flex-start' },
     image.section.join('  /  '),
   )
 
   const title = el(
     'div',
-    { display: 'flex', flexDirection: 'column', fontFamily: 'Neuton', fontWeight: 400, letterSpacing: '0.005em', color: TITLE },
+    { display: 'flex', flexDirection: 'column', fontFamily: 'Inter', fontWeight: 400, letterSpacing: '0.005em', color: TITLE },
     lines.map((line) => titleLine(line, size)),
   )
 
@@ -197,9 +184,9 @@ export async function renderShareImage(image: ShareImage): Promise<Buffer> {
     [
       el(
         'img',
-        { position: 'absolute', top: WATERMARK_TOP, right: WATERMARK_RIGHT, width: WATERMARK_SIZE, height: WATERMARK_SIZE },
+        { position: 'absolute', top: PADDING, right: PADDING, opacity: 0.05, width: WATERMARK_SIZE, height: WATERMARK_SIZE },
         undefined,
-        { src: WATERMARK_URI, width: WATERMARK_SIZE, height: WATERMARK_SIZE },
+        { src: mark, width: WATERMARK_SIZE, height: WATERMARK_SIZE },
       ),
       brand,
       el('div', { display: 'flex', flexDirection: 'column' }, [section, title]),

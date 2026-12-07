@@ -1,55 +1,23 @@
-<div align="center">
-  <img src="public/favicon.svg" alt="Standard Agents logo" width="72">
-  <h1>Standard Agent Specification</h1>
-  <p>An open standard for portable, composable, domain-specific agents.</p>
-  <p>
-    <a href="https://standardagentspec.org/">Specification</a> ·
-    <a href="https://standardagentspec.org/runtimes">Runtimes</a> ·
-    <a href="https://standardagentspec.org/community">Community</a>
-  </p>
-</div>
+# Selfactor Specifications
 
-## About
+The site catalog is at `/`. The Domain Specific Agent Spec is at `/dsa/` and its current release is 0.1.0. `/role/` reserves a separate route for the forthcoming Role specification. DSA source is in `content/dsa/`. The upstream snapshots under `content/0.1.0/` and `content/0.2.0/` are preserved for provenance.
 
-The Standard Agent Specification defines agents and the requirements for their runtimes. It covers agent components, execution, and packaging. Agents built with the specification can be published, installed, and composed with other Standard Agents. The specification is for people and coding agents building or reviewing agents, runtimes, and tools.
-
-This repository contains the specification text in `content/` and the Astro site that publishes it. The current specification version is 0.2.0.
-
-## Documentation
-
-Read the [overview](https://standardagentspec.org/) for the principles and structure of the specification. The documentation includes [examples](https://standardagentspec.org/0.2.0/getting-started/examples), [agent definitions](https://standardagentspec.org/0.2.0/specification/agents), [runtime requirements](https://standardagentspec.org/0.2.0/infrastructure/runtime), and [packaging](https://standardagentspec.org/0.2.0/distribution/packaging). The [documentation index for coding agents](https://standardagentspec.org/llms.txt) links to the current specification pages.
-
-## Runtimes
-
-A runtime executes Standard Agents. An agent package that follows the specification runs the same way in each runtime.
-
-| Runtime | Description |
+| Command | Purpose |
 | --- | --- |
-| [Standard Agents Builder](https://standardagents.ai) | A runtime and builder interface from Standard Agents. It runs on Cloudflare Workers. |
-| Your runtime | The list is open to every runtime that implements the specification. [Submit yours](https://standardagentspec.org/runtimes#submit-a-runtime). |
+| `pnpm install --frozen-lockfile` | Install pinned dependencies |
+| `pnpm dev` | Start Astro development server |
+| `pnpm test` | Build and check the generated site |
+| `pnpm preview` | Preview the static build |
+| `pnpm deploy` | Build and publish the production site through Cloudflare Pages |
 
-To add a runtime, open a pull request that adds it to `src/data/runtimes.md`. The [runtimes page](https://standardagentspec.org/runtimes#submit-a-runtime) lists what an entry needs.
+Production builds consume the published suite assets at `design.selfactor.io/theme/`. Set `DSA_SPEC_SITE` in the build environment to override the site origin. The default is `https://specs.selfactor.io`.
 
-## Contributing
+## Production deploy
 
-Propose a change through a GitHub [issue](https://github.com/standardagents/spec/issues) or [pull request](https://github.com/standardagents/spec/pulls). Maintainers review proposals and publish accepted changes in a new specification version. The [community page](https://standardagentspec.org/community) describes governance and links to Discord for discussion.
+Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in the deployment environment. Grant the token Pages Write for that account and Zone Read and DNS Write for the `selfactor.io` zone. `pnpm deploy` builds the production site, publishes the `main` Pages branch, attaches `specs.selfactor.io`, and ensures it has a CNAME to the Pages project. It preserves conflicting DNS and reports the custom domain status. Cloudflare handles certificate issuance after attachment. [Cloudflare Pages custom domains](https://developers.cloudflare.com/pages/configuration/custom-domains/)
 
-## Local development
+## Authoring
 
-Install dependencies with pnpm:
+Add DSA versioned content in `content/dsa/<version>/` and keep its JSON schemas under `public/dsa/<version>/schema/`. Add an unreleased specification to `src/lib/spec-catalog.mjs` to give it a placeholder route. Adjacent TypeScript, Rust, and Go fences form a sample group and can be followed by a JSON fence. Use the `schema=<kind>` fence metadata for canonical examples so tests validate them against the published schema.
 
-```sh
-pnpm install
-```
-
-Start the local development server:
-
-```sh
-pnpm dev
-```
-
-Build the static site with `pnpm build`. Run `pnpm test` to build the site and run its tests.
-
-## License
-
-The specification is published under the MIT License.
+See [DESIGN.md](DESIGN.md) for the suite resource layout, [Credits](src/data/credits.md) for attribution, and [NOTICE](NOTICE) for the upstream license record.

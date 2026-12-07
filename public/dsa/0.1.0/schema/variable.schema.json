@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specs.selfactor.io/dsa/0.1.0/schema/variable.schema.json",
+  "title": "Variable",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "enum": [
+        "text",
+        "secret"
+      ]
+    },
+    "required": {
+      "type": "boolean"
+    },
+    "scoped": {
+      "type": "boolean"
+    },
+    "description": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "type",
+    "required"
+  ],
+  "additionalProperties": false
+}

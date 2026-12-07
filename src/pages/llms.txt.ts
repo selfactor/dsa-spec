@@ -8,8 +8,8 @@ export const GET: APIRoute = async ({ site }) => {
   const navigation = await getNavigation(latestVersion)
 
   const lines: string[] = [
-    'Standard Agent Specification',
-    `Latest version: ${latestVersion}`,
+    'Selfactor Specifications',
+    `DSA latest version: ${latestVersion}`,
     '',
     'This file lists the latest-version documentation as raw markdown links.',
     '',
@@ -24,7 +24,7 @@ export const GET: APIRoute = async ({ site }) => {
     lines.push(`${group.title}:`)
 
     for (const item of group.items) {
-      lines.push(`- ${item.title}: ${BASE_URL}${item.href === '/' ? '/index' : item.href}.md`)
+      lines.push(`- ${item.title}: ${BASE_URL}${item.href === '/dsa' ? '/dsa/index' : item.href}.md`)
       if (item.children) {
         for (const child of item.children) {
           lines.push(`  - ${child.title}: ${BASE_URL}${child.href}.md`)

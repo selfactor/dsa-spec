@@ -5,11 +5,16 @@ import tailwindcss from '@tailwindcss/vite'
 import rehypeWrapTables from './src/lib/rehype-wrap-tables.mjs'
 import rehypeInlineDiagrams from './src/lib/rehype-inline-diagrams.mjs'
 import rehypeFileViewers from './src/lib/rehype-file-viewers.mjs'
+import rehypeSamples from './src/lib/rehype-samples.mjs'
 import remarkFauxThreads from './src/lib/remark-faux-threads.mjs'
 import latestRedirects from './src/lib/latest-redirects.mjs'
+import { siteOrigin } from './src/lib/site-config.mjs'
+import { specCatalog, specPath } from './src/lib/spec-catalog.mjs'
+
+const placeholders = new Set(specCatalog.filter(spec => spec.status === 'planned').map(spec => specPath(spec.slug)))
 
 export default defineConfig({
-  site: 'https://standardagentspec.org',
+  site: siteOrigin,
   output: 'static',
   prefetch: {
     prefetchAll: true,
@@ -19,7 +24,8 @@ export default defineConfig({
     react(),
     sitemap({
       // The 404 page and the /{version} redirect pages are not content.
-      filter: (page) => !/\/404\/?$|\/\d+\.\d+\.\d+\/?$/.test(page),
+      filter: (page) => !placeholders.has(new URL(page).pathname) &&
+        !/\/(?:404|\d+\.\d+\.\d+)\/?$/.test(page),
     }),
     latestRedirects(),
   ],
@@ -34,7 +40,7 @@ export default defineConfig({
   },
   markdown: {
     remarkPlugins: ['remark-gfm', remarkFauxThreads],
-    rehypePlugins: [rehypeWrapTables, rehypeInlineDiagrams, rehypeFileViewers],
+    rehypePlugins: [rehypeWrapTables, rehypeInlineDiagrams, rehypeFileViewers, rehypeSamples],
     shikiConfig: {
       themes: {
         light: 'github-light',

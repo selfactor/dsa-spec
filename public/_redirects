@@ -1,5 +1,8 @@
-/0.2.0/getting-started/overview / 301
-/0.2.0/getting-started/overview.md /index.md 301
-/0.2.0/specification/decisions /0.2.0/specification/threads/decisions 301
-/0.2.0/specification/decisions.md /0.2.0/specification/threads/decisions.md 301
+/index.md /dsa/index.md 301
+/api/navigation/* /dsa/api/navigation/:splat 301
+/dsa/0.1.0/getting-started/overview /dsa/ 301
+/dsa/0.1.0/getting-started/overview.md /dsa/index.md 301
+/dsa/0.1.0/specification/decisions /dsa/0.1.0/specification/threads/decisions 301
+/dsa/0.1.0/specification/decisions.md /dsa/0.1.0/specification/threads/decisions.md 301
 /sitemap.xml /sitemap-index.xml 200
+/favicon.svg /theme/mark.svg 302

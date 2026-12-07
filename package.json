@@ -1,7 +1,7 @@
 {
-  "name": "standardagentspec.com",
+  "name": "selfactor-dsa-spec",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "clean:cache": "node ./scripts/clean-astro-cache.mjs",
@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "wrangler pages deploy dist && node scripts/rebuild-standardagents-ai.mjs",
+    "deploy": "pnpm build && node scripts/deploy-pages.mjs",
     "test": "pnpm build && node --test tests/*.test.mjs"
   },
   "dependencies": {
@@ -23,6 +23,8 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241230.0",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/lexend": "^5.3.0",
     "@fontsource/neuton": "^5.3.0",
     "@fontsource/public-sans": "^5.3.0",
@@ -30,6 +32,8 @@
     "@types/opentype.js": "^1.3.10",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "ajv": "^8.20.0",
+    "linkedom": "^0.18.15",
     "opentype.js": "^2.0.0",
     "remark-gfm": "^4.0.1",
     "satori": "^0.63.2",

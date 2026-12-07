@@ -1,0 +1,13 @@
+---
+import DocLayout from '../layouts/DocLayout.astro'
+import DocColumn from '../components/DocColumn.astro'
+import { getLatestVersion } from '../lib/content'
+import { compiledContent, getHeadings } from '../data/credits.md'
+
+const headings = getHeadings()
+---
+<DocLayout title="Credits - Selfactor DSA Spec" version={await getLatestVersion()} currentPath="/credits" headings={headings}>
+  <DocColumn headings={headings}>
+    <article class="prose-content" set:html={await compiledContent()} />
+  </DocColumn>
+</DocLayout>
