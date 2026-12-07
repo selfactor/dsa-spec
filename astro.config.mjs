@@ -5,11 +5,12 @@ import tailwindcss from '@tailwindcss/vite'
 import rehypeWrapTables from './src/lib/rehype-wrap-tables.mjs'
 import rehypeInlineDiagrams from './src/lib/rehype-inline-diagrams.mjs'
 import rehypeFileViewers from './src/lib/rehype-file-viewers.mjs'
+import rehypeSamples from './src/lib/rehype-samples.mjs'
 import remarkFauxThreads from './src/lib/remark-faux-threads.mjs'
 import latestRedirects from './src/lib/latest-redirects.mjs'
 
 export default defineConfig({
-  site: 'https://standardagentspec.org',
+  site: process.env.DSA_SPEC_SITE || 'https://dsa.selfactor.io',
   output: 'static',
   prefetch: {
     prefetchAll: true,
@@ -34,7 +35,7 @@ export default defineConfig({
   },
   markdown: {
     remarkPlugins: ['remark-gfm', remarkFauxThreads],
-    rehypePlugins: [rehypeWrapTables, rehypeInlineDiagrams, rehypeFileViewers],
+    rehypePlugins: [rehypeWrapTables, rehypeInlineDiagrams, rehypeFileViewers, rehypeSamples],
     shikiConfig: {
       themes: {
         light: 'github-light',

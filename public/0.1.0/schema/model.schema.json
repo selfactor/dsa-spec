@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsa.selfactor.io/0.1.0/schema/model.schema.json",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "includedProviders": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "fallbacks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "inputPrice": {
+      "type": "number",
+      "minimum": 0
+    },
+    "outputPrice": {
+      "type": "number",
+      "minimum": 0
+    },
+    "cachedPrice": {
+      "type": "number",
+      "minimum": 0
+    },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "reasoningLevels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "supportsImages": {
+          "type": "boolean"
+        },
+        "supportsToolCalls": {
+          "type": "boolean"
+        },
+        "supportsStreaming": {
+          "type": "boolean"
+        },
+        "supportsJsonMode": {
+          "type": "boolean"
+        },
+        "maxContextTokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxOutputTokens": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "providerOptions": {
+      "type": "object"
+    },
+    "providerTools": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "extensions": {
+      "$ref": "extensions.schema.json"
+    }
+  },
+  "required": [
+    "name",
+    "provider",
+    "model"
+  ],
+  "additionalProperties": false
+}

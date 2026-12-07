@@ -3,9 +3,8 @@ import type { MarkdownHeading } from 'astro'
 import BaseLayout from './BaseLayout.astro'
 import Sidebar from '../components/Sidebar.astro'
 import TableOfContents from '../components/TableOfContents.astro'
-import Header from '../components/Header.tsx'
+import SpecHeader from '../components/SpecHeader.astro'
 import Footer from '../components/Footer.astro'
-import { getDefaultPage, getVersions } from '../lib/content'
 
 interface Props {
   title?: string
@@ -17,34 +16,16 @@ interface Props {
   noindex?: boolean
 }
 
-const { title, version, group, subSlug, currentPath, headings, noindex } = Astro.props
-
-// The redirect page at /{version} has no client router, so the version selector
-// links to each version's first page.
-const versionHomes = Object.fromEntries(
-  await Promise.all(
-    (await getVersions()).map(async (name) => {
-      const page = await getDefaultPage(name)
-      return [name, page ? `/${name}/${page.group}/${page.slug}` : `/${name}`]
-    }),
-  ),
-)
+const { title, version, currentPath, headings, noindex } = Astro.props
 ---
 
 <BaseLayout title={title} noindex={noindex}>
-  <div class="min-h-screen bg-gray-50 pt-16 dark:bg-gray-900 flex flex-col">
-    <Header
-      client:load
-      currentVersion={version}
-      currentGroup={group}
-      currentSlug={subSlug}
-      currentPath={currentPath}
-      versionHomes={versionHomes}
-    />
+  <div class="spec-shell">
+    <SpecHeader version={version} />
     <Sidebar version={version} currentPath={currentPath} />
     <TableOfContents headings={headings} />
     <div class="flex-1 w-full lg:pl-64">
-      <main class="min-w-0 py-8 pb-16">
+      <main id="main" class="min-w-0 py-8 pb-16">
         <slot />
       </main>
     </div>

@@ -67,7 +67,7 @@ function entry(page: string, title: TitleRun[], section: string[], version?: str
     title,
     section,
     version,
-    alt: `${plainTitle(title).replace(/\.$/, '')}. ${where}. Standard Agent Specification.`,
+    alt: `${plainTitle(title).replace(/\.$/, '')}. ${where}. Selfactor DSA Spec.`,
   }
 }
 
@@ -80,6 +80,7 @@ async function build(): Promise<ShareImage[]> {
   const images: ShareImage[] = [
     entry('/', parseTitle(firstHeading(homeMarkdown)), ['Overview'], latest),
     entry('/community', [{ text: 'Community' }], [startedLabel]),
+    entry('/credits', [{ text: 'Credits' }], [startedLabel]),
     entry('/runtimes', [{ text: 'Runtimes' }], [startedLabel]),
     entry('/models', [{ text: 'Recommended Models' }], [startedLabel]),
   ]

@@ -29,7 +29,19 @@ window.fileViewer ??= (() => {
     pre.scrollTop = Math.max(0, first.offsetTop - 40)
   }
 
+  const fileStem = path => path.replace(/\.[^.\/]+$/, '')
+
+  const selectLanguage = (viewer, view) => {
+    const panels = [...viewer.querySelectorAll('.fv-panel[data-fv-language]')]
+    const original = panels.find(panel => panel.dataset.fvView === view)
+    if (!original) return view
+    const language = document.documentElement.dataset.sampleLanguage
+    return panels.find(panel => panel.dataset.fvLanguage === language &&
+      fileStem(panel.dataset.fvView) === fileStem(view))?.dataset.fvView ?? view
+  }
+
   const show = (viewer, view, mark) => {
+    view = selectLanguage(viewer, view)
     let open
     viewer.querySelectorAll('.fv-panel').forEach((panel) => {
       const isOpen = panel.dataset.fvView === view
@@ -37,17 +49,29 @@ window.fileViewer ??= (() => {
       if (isOpen) open = panel
     })
     if (!open) return
+    viewer.querySelectorAll('.fv-select option').forEach(option => {
+      option.hidden = selectLanguage(viewer, option.value) !== option.value
+    })
     viewer.querySelector('.fv-select').value = view
     document.querySelectorAll(`a[data-fv-viewer="${viewer.id}"]`).forEach((link) => {
       const inNav = link.closest('.fv-nav')
+      if (inNav) link.closest('li').hidden = selectLanguage(viewer, link.dataset.fvView) !== link.dataset.fvView
       const current =
-        link.dataset.fvView === view && (inNav || (link.dataset.fvMark ?? '') === (mark ?? ''))
+        (inNav ? link.dataset.fvView === view : selectLanguage(viewer, link.dataset.fvView) === view) &&
+        (inNav || (link.dataset.fvMark ?? '') === (mark ?? ''))
       if (current) link.setAttribute('aria-current', 'true')
       else link.removeAttribute('aria-current')
     })
     markDefinition(open, mark)
     return open
   }
+
+  document.addEventListener('dsa:sample-language', () => {
+    document.querySelectorAll('.fv-ready').forEach(viewer => {
+      const current = viewer.querySelector('.fv-panel.is-open')
+      if (current) show(viewer, current.dataset.fvView, history.state?.mark)
+    })
+  })
 
   const fromHash = () => {
     const id = decodeURIComponent(location.hash.slice(1))
@@ -76,7 +100,7 @@ window.fileViewer ??= (() => {
     // A keyboard click has no detail, or in Firefox no position. Only that reader's
     // focus moves to the new view.
     const byKeyboard = event.detail === 0 || (event.clientX === 0 && event.clientY === 0)
-    if (byKeyboard && !link.closest('.fv-nav')) (panel.querySelector('pre') ?? panel).focus({ preventScroll: true })
+    if (panel && byKeyboard && !link.closest('.fv-nav')) (panel.querySelector('pre') ?? panel).focus({ preventScroll: true })
   })
 
   document.addEventListener('change', (event) => {

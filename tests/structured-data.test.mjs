@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = new URL('../', import.meta.url)
-const origin = 'https://standardagentspec.org'
-const organizationId = 'https://standardagents.ai/#organization'
-const versions = readdirSync(new URL('content/', root)).filter(name => /^\d+\.\d+\.\d+$/.test(name))
+const origin = process.env.DSA_SPEC_SITE || 'https://dsa.selfactor.io'
+const organizationId = 'https://selfactor.io/#organization'
+const versions = readdirSync(new URL('content/dsa/', root)).filter(name => /^\d+\.\d+\.\d+$/.test(name))
   .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
 const latest = versions[0]
 
@@ -35,8 +35,8 @@ test('the homepage identifies the latest specification and shared publisher', ()
   assert.equal(node('WebSite')['@id'], `${origin}/#website`)
   assert.equal(node('WebSite').publisher['@id'], organizationId)
   assert.equal(node('Organization')['@id'], organizationId)
-  assert.equal(node('Organization').name, 'Standard Agents')
-  assert.ok(node('Organization').sameAs.includes('https://github.com/standardagents'))
+  assert.equal(node('Organization').name, 'Selfactor')
+  assert.ok(node('Organization').sameAs.includes('https://github.com/selfactor'))
   assert.equal(node('CreativeWork')['@id'], `${origin}/#specification`)
   assert.equal(node('CreativeWork').version, latest)
   assert.equal(node('WebPage').about['@id'], `${origin}/#specification`)
@@ -45,7 +45,7 @@ test('the homepage identifies the latest specification and shared publisher', ()
 
 test('every versioned page belongs to its specification and has valid breadcrumbs', () => {
   for (const version of versions) {
-    const ids = docIds(fileURLToPath(new URL(`content/${version}`, root))).map(id => `${version}/${id}`)
+    const ids = docIds(fileURLToPath(new URL(`content/dsa/${version}`, root))).map(id => `${version}/${id}`)
     const specificationId = `${origin}/${version === latest ? '' : `${version}/`}#specification`
     const parts = ids.map(id => `${origin}/${id}/#webpage`).sort()
     for (const id of ids) {
@@ -53,7 +53,7 @@ test('every versioned page belongs to its specification and has valid breadcrumb
       const work = node('CreativeWork')
       assert.equal(work['@id'], specificationId)
       assert.equal(work.version, version)
-      assert.equal(work.name, 'Standard Agent Specification')
+      assert.equal(work.name, 'Selfactor DSA Spec')
       assert.equal(work.additionalType, 'https://www.wikidata.org/wiki/Q317623')
       assert.equal(work.license, 'https://spdx.org/licenses/MIT.html')
       assert.equal(work.publisher['@id'], organizationId)
@@ -79,7 +79,7 @@ test('every versioned page belongs to its specification and has valid breadcrumb
 })
 
 test('unversioned guides belong to the website', () => {
-  for (const page of ['community', 'runtimes', 'models']) {
+  for (const page of ['community', 'runtimes', 'models', 'credits']) {
     const node = graph(`${page}/index.html`)
     assert.equal(node('WebPage').isPartOf['@id'], `${origin}/#website`)
     assert.equal(node('CreativeWork').version, latest)

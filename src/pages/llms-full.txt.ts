@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content'
 import { getLatestVersion, getNavigation, resolveLatestLinks } from '../lib/content'
 import { rawContent as homeContent } from '../data/home.md'
 import { rawContent as communityContent } from '../data/community.md'
+import { rawContent as creditsContent } from '../data/credits.md'
 import { rawContent as runtimesContent } from '../data/runtimes.md'
 import modelsContent from '../data/models.md?raw'
 
@@ -12,6 +13,7 @@ import modelsContent from '../data/models.md?raw'
 const unversioned: Record<string, () => string> = {
   '/': homeContent,
   '/community': communityContent,
+  '/credits': creditsContent,
   '/runtimes': runtimesContent,
   // The Recommended Models page is built from the models guide, so the guide is its Markdown.
   '/models': () => modelsContent,
@@ -37,7 +39,7 @@ export const GET: APIRoute = async ({ site }) => {
   })
 
   const header = [
-    '# Standard Agent Specification',
+    '# Selfactor DSA Spec',
     '',
     `Latest version: ${latestVersion}. This file holds every page of the latest version as Markdown, in navigation order. Each page starts with its source URL.`,
     '',

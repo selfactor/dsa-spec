@@ -3,11 +3,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-heading: "Neuton", Georgia, serif;
-  --font-body: "Public Sans", system-ui, sans-serif;
-  --font-label: "Lexend", system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-    "Liberation Mono", monospace;
+  --font-heading: var(--sx-font-ui);
+  --font-body: var(--sx-font-ui);
+  --font-label: var(--sx-font-ui);
+  --font-mono: var(--sx-font-data);
 }
 
 html {

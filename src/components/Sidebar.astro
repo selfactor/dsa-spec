@@ -11,9 +11,10 @@ const { version, currentPath } = Astro.props
 const navigation = await getNavigation(version)
 ---
 
-<aside class="fixed bottom-0 left-0 top-16 z-30 hidden w-64 border-r border-gray-200 lg:block dark:border-gray-800">
+<aside class="spec-index" aria-label="Specification navigation">
   <div class="h-full overflow-y-auto px-3 py-6" data-sidebar-scroll>
-    <nav class="space-y-7">
+    <nav>
+      <p class="spec-version">v{version}</p>
       {navigation.map((group) => (
         <div>
           {/* original: text-gray-500 dark:text-gray-400 */}

@@ -1,0 +1,90 @@
+/* Documentation resource rail */
+:root {
+  --spec-index-width: 16rem;
+  --spec-rail-height: 3.5rem;
+}
+
+html, html.dark, .spec-shell { background: var(--sx-canvas); color: var(--sx-ink); }
+.spec-shell { min-height: 100vh; padding-top: var(--spec-rail-height); }
+.spec-rail {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: var(--spec-index-width) minmax(0, 1fr) auto;
+  height: var(--spec-rail-height);
+  border-bottom: 1px solid var(--sx-rule);
+  background: var(--sx-rail);
+}
+.spec-rail > div { display: flex; align-items: center; gap: .75rem; min-width: 0; padding: 0 1rem; }
+.spec-rail > div + div { border-inline-start: 1px solid var(--sx-rule); }
+.spec-name { color: var(--sx-ink-muted); font-size: .75rem; white-space: nowrap; }
+.spec-rail-search { position: relative; }
+.spec-rail-search input { width: 100%; color: var(--sx-ink); font-size: .875rem; }
+.spec-rail-search ul {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--sx-panel);
+  border: 1px solid var(--sx-rule);
+}
+.spec-rail-search a { display: block; padding: .5rem .9rem; }
+.spec-rail-search a:hover, .spec-rail-search a:focus-visible { background: var(--sx-hover); }
+.spec-rail-suite { font-size: .8rem; }
+.spec-rail-suite select, .sample-tabs button {
+  padding: .3rem .55rem;
+  border-radius: 2px;
+  border: 1px solid var(--sx-rule);
+  background: var(--sx-panel);
+  color: var(--sx-ink);
+}
+.spec-rail :focus-visible, .spec-index :focus-visible, .sample-tabs :focus-visible {
+  outline: 2px solid var(--sx-signal);
+  outline-offset: 2px;
+}
+.spec-index { background: var(--sx-rail); border-color: var(--sx-rule); }
+.spec-index h3 { color: var(--sx-ink-muted); }
+.spec-index a { color: var(--sx-ink-2); border-radius: 2px; }
+.spec-index a:hover { color: var(--sx-ink); background: var(--sx-hover); }
+.spec-index a[aria-current="page"] { color: var(--sx-signal); background: var(--sx-signal-wash); }
+.spec-index nav > div { margin: .75rem 0 1.25rem; }
+.spec-version { margin-inline: .75rem; color: var(--sx-ink-muted); font: .8rem var(--sx-font-data); }
+.spec-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  border-top: 1px solid var(--sx-rule);
+  padding: 1rem 1.5rem;
+  color: var(--sx-ink-muted);
+  font-size: .875rem;
+}
+.prose-content, html.dark .prose-content { color: var(--sx-ink-2); }
+.prose-content :is(h1, h2, h3, h4), html.dark .prose-content :is(h1, h2, h3, h4) { color: var(--sx-ink); }
+.prose-content :is(a, h1 .accent), html.dark .prose-content :is(a, h1 .accent), .spec-footer a:hover {
+  color: var(--sx-signal);
+}
+.spec-rail-suite [data-sample-select], .sample-tabs { display: none; }
+html[data-sample-language] .spec-rail-suite [data-sample-select] { display: inline-block; }
+html[data-sample-language] .sample-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .75rem; }
+html[data-sample-language] .sample-label { display: none; }
+.sample-tabs button[aria-pressed="true"] { border-color: var(--sx-signal); color: var(--sx-signal); }
+[data-sample-group] [hidden], .spec-rail [hidden], .fv [hidden] { display: none !important; }
+
+@media (min-width: 1024px) {
+  .spec-index { position: fixed; inset: var(--spec-rail-height) auto 0 0; width: var(--spec-index-width); border-right: 1px solid var(--sx-rule); }
+  .spec-footer { margin-left: var(--spec-index-width); }
+}
+@media (max-width: 1023px) {
+  .spec-rail { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .spec-rail > div { padding-inline: .5rem; gap: .35rem; }
+  .spec-index { overflow-x: auto; border-bottom: 1px solid var(--sx-rule); }
+  .spec-index [data-sidebar-scroll] { padding-block: .4rem; }
+  .spec-index nav, .spec-index nav ul { display: flex; gap: .4rem; align-items: center; white-space: nowrap; }
+  .spec-index nav > div, .spec-index nav li, .spec-index nav h3 { margin-block: 0; }
+  .spec-index nav > div { display: flex; align-items: center; border-inline-start: 1px solid var(--sx-rule); }
+}
+@media (max-width: 520px) {
+  .spec-name, .spec-account, #spec-theme { display: none; }
+  .spec-rail-search input::placeholder { color: var(--sx-ink-muted); }
+}

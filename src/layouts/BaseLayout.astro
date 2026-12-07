@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions'
 import StructuredData from '../components/StructuredData.astro'
 import '../styles/global.css'
+import '../styles/spec-rail.css'
 import { getShareImage } from '../lib/share-images'
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 }
 
 const {
-  title = 'Standard Agent Specification',
+  title = 'Selfactor DSA Spec',
   description = 'An open-source standard for creating domain-specific agents that are fine-tuned, portable, and composable.',
   noindex = false
 } = Astro.props
@@ -21,20 +22,20 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
 // page, such as the 404 page, names the default image.
 const pageImage = await getShareImage(Astro.url.pathname)
 const shareImage = new URL(pageImage ? `/og/${pageImage.image}.png` : '/og.png', Astro.site)
-const shareImageAlt = pageImage ? pageImage.alt : 'Standard Agent Specification'
+const shareImageAlt = pageImage ? pageImage.alt : 'Selfactor DSA Spec'
 ---
 
 <!DOCTYPE html>
 <html lang="en" transition:animate="none">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/theme/mark.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noindex && <StructuredData title={title} description={description} />}
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
-    <meta property="og:site_name" content="Standard Agent Specification" />
+    <meta property="og:site_name" content="Selfactor DSA Spec" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -49,33 +50,27 @@ const shareImageAlt = pageImage ? pageImage.alt : 'Standard Agent Specification'
     <meta name="twitter:image" content={shareImage} />
     <meta name="twitter:image:alt" content={shareImageAlt} />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400&family=Neuton:wght@300;400&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script is:inline src="/theme/preference.js"></script>
+    <link rel="stylesheet" href="/theme/suite.css" />
+    <link rel="stylesheet" href="/theme/suite-controls.css" />
     <script is:inline>
       // Theme initialization - runs before page renders to prevent flash
       (function() {
-        const theme = localStorage.getItem('theme') ||
-          (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.classList.toggle('dark', theme === 'dark');
-
-        // Expose toggle function for components
-        window.toggleTheme = function() {
-          const isDark = document.documentElement.classList.toggle('dark');
-          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        const scheme = () => window.SelfactorTheme?.resolved() ||
+          (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        const themeRoot = root => {
+          root.dataset.theme = scheme();
+          root.classList.toggle('dark', scheme() === 'dark');
         };
-
-        // Expose getter for current theme
-        window.getTheme = function() {
-          return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-        };
+        themeRoot(document.documentElement);
+        window.addEventListener('selfactor:theme', () => themeRoot(document.documentElement));
 
         // Client-side navigation replaces <html> attributes and <body>. This head
         // script stays in place and runs once, so it carries state across swaps.
         var sidebarTop = 0;
         document.addEventListener('astro:before-swap', function(event) {
           var root = event.newDocument.documentElement;
-          root.classList.toggle('dark', document.documentElement.classList.contains('dark'));
+          themeRoot(root);
           // Scroll restoration must not animate. global.css makes scrolling smooth.
           root.style.scrollBehavior = 'auto';
           var sidebar = document.querySelector('[data-sidebar-scroll]');
@@ -89,6 +84,14 @@ const shareImageAlt = pageImage ? pageImage.alt : 'Standard Agent Specification'
           document.documentElement.style.removeProperty('scroll-behavior');
         });
       })();
+    </script>
+    <script>
+      import { bindSamplePreference } from '../lib/sample-preference.mjs'
+      bindSamplePreference(document, window)
+    </script>
+    <script is:inline type="module">
+      import { mountSuiteLauncher } from '/theme/suite-launcher.js'
+      document.addEventListener('astro:page-load', () => mountSuiteLauncher(document))
     </script>
     <ClientRouter fallback="swap" />
   </head>

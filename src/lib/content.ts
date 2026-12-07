@@ -26,10 +26,10 @@ export const groupTitles: Record<string, string> = {
 const groupOrder = ['getting-started', 'guides', 'specification', 'infrastructure', 'distribution']
 
 // Explicit page ordering within specification group (primitives -> complex)
-const specOrder = ['providers', 'models', 'tools', 'effects', 'prompts', 'handlers', 'agents', 'subagents', 'threads', 'users', 'hooks', 'type-registry']
+const specOrder = ['declarations', 'providers', 'models', 'tools', 'effects', 'prompts', 'handlers', 'agents', 'subagents', 'threads', 'users', 'hooks', 'type-registry', 'installer-approvals', 'settings']
 
 // Explicit page ordering within the getting-started group ('overview' always sorts first)
-const gettingStartedOrder = ['overview', 'examples', 'runtimes', 'recommended-models', 'community']
+const gettingStartedOrder = ['overview', 'examples', 'language-bindings', 'runtimes', 'recommended-models', 'community', 'credits']
 
 // Explicit ordering of subpages under a parent slug (per group)
 // Key is "{group}/{parent}", value is the ordered list of child slugs.
@@ -51,6 +51,7 @@ const homeItem: BuiltItem = { slug: 'overview', title: 'Overview', href: '/', _o
 
 // Community applies to the project as a whole, so every version links to one page.
 const communityItem: BuiltItem = { slug: 'community', title: 'Community', href: '/community', _orderKey: 'community' }
+const creditsItem: BuiltItem = { slug: 'credits', title: 'Credits', href: '/credits', _orderKey: 'credits' }
 
 // The list of runtimes is not part of any version's contract, so every version links to one page.
 const runtimesItem: BuiltItem = { slug: 'runtimes', title: 'Runtimes', href: '/runtimes', _orderKey: 'runtimes' }
@@ -189,7 +190,7 @@ export async function getNavigation(version: string): Promise<NavGroup[]> {
   if (!startItems.some(item => item.slug === 'overview')) {
     startItems.push(homeItem)
   }
-  startItems.push(runtimesItem, modelsItem, communityItem)
+  startItems.push(runtimesItem, modelsItem, communityItem, creditsItem)
 
   // Attach children to their matching top-level items
   for (const group of Object.keys(topLevelByGroup)) {

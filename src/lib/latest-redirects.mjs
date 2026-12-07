@@ -8,11 +8,11 @@ export default function latestRedirects() {
     name: 'latest-redirects',
     hooks: {
       'astro:build:done': async ({ dir }) => {
-        const names = await readdir(new URL('../../content/', import.meta.url))
+        const names = await readdir(new URL('../../content/dsa/', import.meta.url))
         const [latest] = names
           .filter((name) => /^\d+\.\d+\.\d+$/.test(name))
           .sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))
-        if (!latest) throw new Error('No version folder found in content/')
+        if (!latest) throw new Error('No version folder found in content/dsa/')
         // The homepage is the Overview of the latest version.
         const rules = ['/latest / 302', `/latest/* /${latest}/:splat 302`]
         await appendFile(new URL('_redirects', dir), `\n${rules.join('\n')}\n`)

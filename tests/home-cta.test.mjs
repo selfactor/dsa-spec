@@ -7,8 +7,7 @@ import { fileURLToPath } from 'node:url'
 
 const read = (path) => readFileSync(fileURLToPath(new URL(`../dist/${path}`, import.meta.url)), 'utf8')
 
-// The specification is documentation. It has no coding-agent skill, and a
-// reader starts in a runtime, so the homepage sends readers to the runtimes page.
+// The homepage takes readers to the language and package contracts.
 for (const page of ['index.html', 'index.md']) {
   test(`${page} offers no skill install`, () => {
     const content = read(page)
@@ -17,10 +16,10 @@ for (const page of ['index.html', 'index.md']) {
     assert.doesNotMatch(content, /Install the (Standard Agent Specification )?skill/i)
   })
 
-  test(`${page} points readers to the runtimes page`, () => {
+  test(`${page} points readers to the declarations and language bindings`, () => {
     const content = read(page)
-    assert.ok(content.includes('Choose a runtime to build with'))
-    assert.match(content, /\/runtimes/)
+    assert.match(content, /\/specification\/declarations/)
+    assert.match(content, /\/getting-started\/language-bindings/)
   })
 
   test(`${page} gives no instruction to paste into a coding agent`, () => {
@@ -28,6 +27,6 @@ for (const page of ['index.html', 'index.md']) {
   })
 }
 
-test('the main card links to the runtimes page', () => {
-  assert.match(read('index.html'), /<a href="\/runtimes" class="cta-card runtime-cta">/)
+test('the homepage links to the fork attribution', () => {
+  assert.match(read('index.html'), /<a href="\/credits">Credits<\/a>/)
 })

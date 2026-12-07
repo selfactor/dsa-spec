@@ -8,7 +8,7 @@ export const GET: APIRoute = async ({ site }) => {
   const navigation = await getNavigation(latestVersion)
 
   const lines: string[] = [
-    'Standard Agent Specification',
+    'Selfactor DSA Spec',
     `Latest version: ${latestVersion}`,
     '',
     'This file lists the latest-version documentation as raw markdown links.',

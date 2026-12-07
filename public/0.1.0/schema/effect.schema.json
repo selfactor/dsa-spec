@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsa.selfactor.io/0.1.0/schema/effect.schema.json",
+  "title": "Effect",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "entrypoint": {
+      "$ref": "entrypoint.schema.json"
+    },
+    "effect": {
+      "enum": [
+        "read",
+        "write",
+        "external",
+        "spend"
+      ]
+    },
+    "args": {
+      "$ref": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "$ref": "variable.schema.json"
+      }
+    },
+    "extensions": {
+      "$ref": "extensions.schema.json"
+    }
+  },
+  "required": [
+    "name",
+    "entrypoint"
+  ],
+  "additionalProperties": false
+}

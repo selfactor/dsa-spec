@@ -13,8 +13,7 @@ const pathname = Astro.url.pathname
 const doc = docs.find(entry => `/${entry.id}` === pathname.replace(/\/$/, ''))
 const version = doc?.id.split('/')[0] ?? latest
 const url = (path: string) => new URL(path, Astro.site).href
-// Use the same canonical organization ID on standardagents.ai.
-const organizationId = 'https://standardagents.ai/#organization'
+const organizationId = 'https://selfactor.io/#organization'
 const websiteId = url('/#website')
 const specificationId = url(version === latest ? '/#specification' : `/${version}/#specification`)
 const pageUrl = url(pathname)
@@ -26,7 +25,7 @@ const pageTitle = doc?.body?.match(/^#\s+(.+)$/m)?.[1] ?? title
 const ancestors = doc ? versionDocs.filter(entry => doc.id.startsWith(`${entry.id}/`))
   .sort((a, b) => a.id.split('/').length - b.id.split('/').length) : []
 const trail = [
-  { name: 'Standard Agent Specification', item: url('/') },
+  { name: 'Selfactor DSA Spec', item: url('/') },
   ...ancestors.map(entry => ({
     name: entry.body?.match(/^#\s+(.+)$/m)?.[1] ?? entry.id,
     item: url(`/${entry.id}/`),
@@ -38,18 +37,18 @@ const graph = {
   '@graph': [
     {
       '@type': 'WebSite', '@id': websiteId,
-      name: 'Standard Agent Specification', url: url('/'),
+      name: 'Selfactor DSA Spec', url: url('/'),
       publisher: { '@id': organizationId },
     },
     {
       '@type': 'Organization', '@id': organizationId,
-      name: 'Standard Agents', url: 'https://standardagents.ai/',
-      sameAs: ['https://github.com/standardagents'],
+      name: 'Selfactor', url: 'https://selfactor.io/',
+      sameAs: ['https://github.com/selfactor'],
     },
     {
       '@type': 'CreativeWork', '@id': specificationId,
       additionalType: 'https://www.wikidata.org/wiki/Q317623',
-      name: 'Standard Agent Specification', version,
+      name: 'Selfactor DSA Spec', version,
       license: 'https://spdx.org/licenses/MIT.html',
       publisher: { '@id': organizationId },
       url: version === latest ? url('/') : url(`/${version}/getting-started/overview/`),
